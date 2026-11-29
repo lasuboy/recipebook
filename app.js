@@ -65,6 +65,7 @@ app.use((req, res, next) => {
 app.use('/api', require('./routes/api'));
 app.use('/recipes', require('./routes/recipes'));
 app.use('/menu', require('./routes/menu'));
+app.use('/planner', require('./routes/planner'));
 
 app.get('/', (req, res) => {
     const [today] = menu.days(dates.today(), 1);

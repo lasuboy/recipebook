@@ -14,7 +14,8 @@
         "themeLight": "Vaalea",
         "themeDark": "Tumma",
         "themeAuto": "Automaattinen",
-        "toggleNavigation": "Näytä valikko"
+        "toggleNavigation": "Näytä valikko",
+        "planner": "Suunnittelija"
     },
     "languages": {
         "en": "English",
@@ -161,5 +162,40 @@
         "serverTitle": "Jokin meni vikaan",
         "serverText": "Palvelimella tapahtui virhe. Yritä hetken päästä uudelleen.",
         "backHome": "Takaisin etusivulle"
+    },
+    "planner": {
+        "title": "Viikkosuunnittelija",
+        "intro": "Arvo viikolle reseptejä, pidä mieluisat ja lisää ne viikkomenuun.",
+        "week": "Viikko",
+        "days": "Suunniteltavat päivät",
+        "include": "Käytä raaka-aineita",
+        "includePlaceholder": "esim. kana, peruna",
+        "includeHelp": "Erota pilkulla. Vain näitä raaka-aineita sisältäviä reseptejä arvotaan.",
+        "modeAny": "Mikä tahansa niistä",
+        "modeAll": "Kaikki niistä",
+        "exclude": "Jätä pois raaka-aineet",
+        "excludePlaceholder": "esim. kala, sieni",
+        "excludeHelp": "Erota pilkulla. Näitä sisältäviä reseptejä ei koskaan arvota.",
+        "skipPlanned": "Ohita päivät, joille tämä ateria on jo menussa",
+        "generate": "Arvo",
+        "shuffle": "Arvo uudelleen",
+        "save": "Lisää viikkomenuun",
+        "noIngredientMatch": "mikään raaka-aine ei vastaa tätä",
+        "matchCount": {
+            "one": "{count} resepti vastaa ehtoja",
+            "other": "{count} reseptiä vastaa ehtoja"
+        },
+        "notEnough": {
+            "one": "reseptejä ei riittänyt {count} päivälle",
+            "other": "reseptejä ei riittänyt {count} päivälle"
+        },
+        "noMatches": "Mikään resepti ei vastaa ehtoja. Kokeile vähemmän tai eri raaka-aineita.",
+        "day": "Päivä",
+        "keep": "Pidä",
+        "keepHelp": "Valitut päivät pysyvät ennallaan, kun arvot uudelleen. Reseptin vaihtaminen valitsee päivän automaattisesti.",
+        "alreadyPlanned": "Jo menussa: {name}",
+        "notSelected": "Ei suunnitella",
+        "noRecipe": "— ei reseptiä —",
+        "emptyDay": "Tälle päivälle ei jäänyt sopivaa reseptiä."
     }
 }

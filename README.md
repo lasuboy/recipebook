@@ -14,6 +14,9 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
 - **Weekly menu**: plan breakfast, lunch, dinner and snacks for each day. A dish can be
   marked to last 1–6 more days as leftovers, and it then appears on those days too. Dishes
   without a recipe (e.g. "Takeaway pizza") can be added as plain text.
+- **Week planner**: fill the week with random recipes, optionally only ones that use
+  certain ingredients and never ones that contain others. Keep the days you like, shuffle
+  the rest and add the result to the weekly menu. See [Week planner](#week-planner).
 - **Languages**: English and Finnish. The first visit follows the browser's language, and
   the choice can be changed from the navbar.
 - **Light and dark theme**: choose light, dark or automatic (follows the operating system)
@@ -61,6 +64,26 @@ environment (for example by systemd or Docker) take precedence over the file.
 | `BASE_URL` | taken from the request | Base address used for links in API responses, e.g. `http://recipes.home:8080`. |
 | `TRUST_PROXY` | not set | Set to `1` when the app runs behind a reverse proxy, so links use the proxy's address. |
 | `IMPORT_ALLOW_PRIVATE` | not set | Set to `1` to allow importing recipes from addresses inside your own network (see [Importing recipes](#importing-recipes)). |
+
+## Week planner
+
+The **Planner** page picks random recipes from the whole recipe book:
+
+1. Choose the week, the meal (dinner by default) and the days to fill.
+2. Optionally list ingredients to **use** (recipes need any or all of them) and to
+   **leave out** (recipes with any of them are never picked), separated by commas.
+3. Press **Generate**. Each day gets a different recipe; recipes already on the menu that
+   week are not picked again. Days that already have the meal on the menu are skipped
+   unless you untick that option.
+4. Change a day's recipe or leftovers, or tick **Keep**, to keep it, and press **Shuffle**
+   to re-pick the other days. Days covered by leftovers are not filled.
+5. Press **Add to weekly menu**. Nothing is saved before that.
+
+Ingredient terms match the start of words, so `sipuli` also finds "sipulia", and words
+ending in -i also match their changed stem (`lohi` finds "lohta"). A term can match more
+than intended (`kana` also finds "kananmunaa"), so the page lists which ingredient names
+each term matched. If there are fewer matching recipes than days, the remaining days are
+left empty rather than repeating a recipe.
 
 ## Importing recipes
 

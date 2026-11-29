@@ -1,0 +1,167 @@
+<%
+  const s = settings;
+  const end = s.week[6];
+  const shortDay = { weekday: 'short', day: 'numeric', month: 'numeric' };
+%>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0"><%= t('planner.title') %></h1>
+    <div class="text-body-secondary"><%= t('planner.intro') %></div>
+  </div>
+</div>
+
+<form method="get" action="/planner" id="plannerForm">
+  <input type="hidden" name="generate" value="1" />
+
+  <div class="card mb-4">
+    <div class="card-body row g-3">
+      <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="plannerWeek"><%= t('planner.week') %></label>
+        <input class="form-control" type="date" id="plannerWeek" name="week" value="<%= s.start %>" data-planner-week />
+        <div class="form-text"><%= t('menu.week', { week: weekNumber }) %>: <%= formatDate(s.start, { day: 'numeric', month: 'numeric' }) %>–<%= formatDate(end, { day: 'numeric', month: 'numeric' }) %></div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="plannerMeal"><%= t('menu.meal') %></label>
+        <select class="form-select" id="plannerMeal" name="meal">
+          <% for (const meal of meals) { %>
+            <option value="<%= meal %>"<%= meal === s.meal ? ' selected' : '' %>><%= t('meals.' + meal) %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-lg-6">
+        <span class="form-label d-block"><%= t('planner.days') %></span>
+        <div class="d-flex flex-wrap gap-1" role="group" aria-label="<%= t('planner.days') %>">
+          <% s.week.forEach((date, i) => { %>
+            <input type="checkbox" class="btn-check" name="days" value="<%= date %>" id="day<%= i %>" autocomplete="off"<%= s.selected.has(date) ? ' checked' : '' %> />
+            <label class="btn btn-sm btn-outline-primary" for="day<%= i %>"><%= formatDate(date, { weekday: 'short' }) %></label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="plannerInclude"><i class="bi bi-check-circle text-success me-1" aria-hidden="true"></i><%= t('planner.include') %></label>
+        <input class="form-control" id="plannerInclude" name="include" value="<%= s.include.join(', ') %>" placeholder="<%= t('planner.includePlaceholder') %>" aria-describedby="includeHelp" />
+        <div id="includeHelp" class="form-text"><%= t('planner.includeHelp') %></div>
+        <div class="mt-1">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="mode" id="modeAny" value="any"<%= s.mode === 'any' ? ' checked' : '' %> />
+            <label class="form-check-label" for="modeAny"><%= t('planner.modeAny') %></label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="mode" id="modeAll" value="all"<%= s.mode === 'all' ? ' checked' : '' %> />
+            <label class="form-check-label" for="modeAll"><%= t('planner.modeAll') %></label>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="plannerExclude"><i class="bi bi-slash-circle text-danger me-1" aria-hidden="true"></i><%= t('planner.exclude') %></label>
+        <input class="form-control" id="plannerExclude" name="exclude" value="<%= s.exclude.join(', ') %>" placeholder="<%= t('planner.excludePlaceholder') %>" aria-describedby="excludeHelp" />
+        <div id="excludeHelp" class="form-text"><%= t('planner.excludeHelp') %></div>
+      </div>
+
+      <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="skip_planned" value="1" id="skipPlanned"<%= s.skipPlanned ? ' checked' : '' %> />
+          <label class="form-check-label" for="skipPlanned"><%= t('planner.skipPlanned') %></label>
+        </div>
+        <button class="btn btn-primary" type="submit" data-planner-generate>
+          <i class="bi bi-shuffle me-1" aria-hidden="true"></i><%= result ? t('planner.shuffle') : t('planner.generate') %>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <% if (result) { %>
+    <% const terms = [...s.include, ...s.exclude]; %>
+    <% if (terms.length) { %>
+      <ul class="list-unstyled small mb-3">
+        <% for (const term of terms) { const names = result.matches[term] || []; %>
+          <li class="<%= names.length ? 'text-body-secondary' : 'text-warning-emphasis' %>">
+            <i class="bi <%= s.include.includes(term) ? 'bi-check-circle' : 'bi-slash-circle' %> me-1" aria-hidden="true"></i>
+            <strong><%= term %></strong>:
+            <%= names.length ? names.join(', ') : t('planner.noIngredientMatch') %>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+
+    <%
+      const fillable = result.rows.filter((r) => r.status === 'picked' || r.status === 'empty').length;
+      const emptyCount = result.rows.filter((r) => r.status === 'empty').length;
+    %>
+    <% if (result.candidates.length === 0) { %>
+      <div class="alert alert-warning"><%= t('planner.noMatches') %></div>
+    <% } else { %>
+      <p class="small text-body-secondary mb-2">
+        <%= t('planner.matchCount', { count: result.candidates.length }) %>
+        <% if (emptyCount) { %>· <span class="text-warning-emphasis"><%= t('planner.notEnough', { count: emptyCount }) %></span><% } %>
+      </p>
+    <% } %>
+
+    <div class="table-responsive">
+      <table class="table align-middle planner-table">
+        <thead>
+          <tr>
+            <th scope="col"><%= t('planner.day') %></th>
+            <th scope="col"><%= t('menu.recipe') %></th>
+            <th scope="col"><%= t('menu.leftoverDays') %></th>
+            <th scope="col" class="text-center"><%= t('planner.keep') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const row of result.rows) { const d = row.date; %>
+            <tr data-planner-row="<%= d %>" class="<%= row.status === 'off' || row.status === 'planned' ? 'text-body-secondary' : '' %>">
+              <th scope="row" class="text-nowrap fw-normal">
+                <span class="text-capitalize"><%= formatDate(d, shortDay) %></span>
+                <% if (d === today) { %><span class="badge text-bg-primary ms-1"><%= t('menu.today') %></span><% } %>
+              </th>
+              <% if (row.status === 'planned') { %>
+                <td colspan="3"><i class="bi bi-calendar-check me-1" aria-hidden="true"></i><%= t('planner.alreadyPlanned', { name: row.existing.name }) %></td>
+              <% } else if (row.status === 'off') { %>
+                <td colspan="3"><%= t('planner.notSelected') %></td>
+              <% } else { %>
+                <% const covered = row.status === 'leftover'; %>
+                <td>
+                  <select class="form-select form-select-sm" name="pick_<%= d %>" data-pick aria-label="<%= t('menu.recipe') %>: <%= formatDate(d, shortDay) %>"<%= covered ? ' disabled' : '' %>>
+                    <option value=""><%= t('planner.noRecipe') %></option>
+                    <% for (const r of recipeOptions) { %>
+                      <option value="<%= r.id %>"<%= r.id === row.recipeId ? ' selected' : '' %>><%= r.name %></option>
+                    <% } %>
+                  </select>
+                  <div class="small text-body-secondary mt-1<%= covered ? '' : ' d-none' %>" data-covered-label>
+                    <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i><%= t('menu.leftoverBadge') %><span data-covered-name><%= covered ? ': ' + (recipeNames.get(row.from.recipeId) || '') : '' %></span>
+                  </div>
+                  <% if (row.status === 'empty') { %>
+                    <div class="small text-warning-emphasis mt-1"><%= t('planner.emptyDay') %></div>
+                  <% } %>
+                </td>
+                <td>
+                  <select class="form-select form-select-sm" name="left_<%= d %>" data-leftovers aria-label="<%= t('menu.leftoverDays') %>"<%= covered ? ' disabled' : '' %>>
+                    <option value="0"><%= t('menu.noLeftovers') %></option>
+                    <% for (let n = 1; n <= maxLeftoverDays; n++) { %>
+                      <option value="<%= n %>"<%= n === row.leftovers ? ' selected' : '' %>>+<%= t('common.days', { count: n }) %></option>
+                    <% } %>
+                  </select>
+                </td>
+                <td class="text-center">
+                  <input class="form-check-input" type="checkbox" name="keep_<%= d %>" value="1" data-keep
+                    aria-label="<%= t('planner.keep') %>: <%= formatDate(d, shortDay) %>"<%= row.kept ? ' checked' : '' %><%= covered ? ' disabled' : '' %> />
+                </td>
+              <% } %>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+      <div class="form-text"><%= t('planner.keepHelp') %></div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-shuffle me-1" aria-hidden="true"></i><%= t('planner.shuffle') %></button>
+        <button class="btn btn-success" type="submit" formmethod="post" formaction="/planner/save"<%= fillable ? '' : ' disabled' %>>
+          <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i><%= t('planner.save') %>
+        </button>
+      </div>
+    </div>
+  <% } %>
+</form>

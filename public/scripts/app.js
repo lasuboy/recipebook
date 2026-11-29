@@ -133,6 +133,47 @@
     });
   }
 
+  // -- Week planner: lock edited days and show which days leftovers cover ----------------------
+  // Mirrors the server: a day covered by an earlier pick's leftovers is disabled, so it is
+  // neither saved nor shuffled.
+  var plannerRows = Array.prototype.slice.call(document.querySelectorAll('[data-planner-row]'));
+  function updatePlannerCoverage() {
+    var coveredLeft = 0;
+    var coveringName = '';
+    plannerRows.forEach(function (row) {
+      var pick = row.querySelector('[data-pick]');
+      var covered = coveredLeft > 0;
+      if (covered) coveredLeft--;
+      if (!pick) return;
+      var leftovers = row.querySelector('[data-leftovers]');
+      var keep = row.querySelector('[data-keep]');
+      var label = row.querySelector('[data-covered-label]');
+      [pick, leftovers, keep].forEach(function (el) { el.disabled = covered; });
+      label.classList.toggle('d-none', !covered);
+      if (covered) {
+        label.querySelector('[data-covered-name]').textContent = coveringName ? ': ' + coveringName : '';
+        return;
+      }
+      var days = Number(leftovers.value);
+      if (pick.value && days > 0) {
+        coveredLeft = days;
+        coveringName = pick.options[pick.selectedIndex].text;
+      }
+    });
+  }
+  if (plannerRows.length) {
+    plannerRows.forEach(function (row) {
+      row.addEventListener('change', function (event) {
+        var keep = row.querySelector('[data-keep]');
+        if (keep && (event.target.matches('[data-pick]') || event.target.matches('[data-leftovers]'))) {
+          keep.checked = true;
+        }
+        updatePlannerCoverage();
+      });
+    });
+    updatePlannerCoverage();
+  }
+
   // -- Weekly menu: "Add" buttons pre-fill the date in the shared dialog -----------------------
   var menuModal = document.getElementById('addMenuEntry');
   if (menuModal && window.bootstrap) {

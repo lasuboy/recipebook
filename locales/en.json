@@ -14,7 +14,8 @@
         "themeLight": "Light",
         "themeDark": "Dark",
         "themeAuto": "Automatic",
-        "toggleNavigation": "Toggle navigation"
+        "toggleNavigation": "Toggle navigation",
+        "planner": "Planner"
     },
     "languages": {
         "en": "English",
@@ -161,5 +162,40 @@
         "serverTitle": "Something went wrong",
         "serverText": "The server ran into an error. Try again in a moment.",
         "backHome": "Back to home"
+    },
+    "planner": {
+        "title": "Week planner",
+        "intro": "Pick random recipes for the week, then keep the ones you like and add them to the weekly menu.",
+        "week": "Week",
+        "days": "Days to plan",
+        "include": "Use ingredients",
+        "includePlaceholder": "e.g. chicken, potato",
+        "includeHelp": "Separate with commas. Only recipes with these ingredients are picked.",
+        "modeAny": "Any of them",
+        "modeAll": "All of them",
+        "exclude": "Leave out ingredients",
+        "excludePlaceholder": "e.g. fish, mushroom",
+        "excludeHelp": "Separate with commas. Recipes with any of these are never picked.",
+        "skipPlanned": "Skip days that already have this meal on the menu",
+        "generate": "Generate",
+        "shuffle": "Shuffle",
+        "save": "Add to weekly menu",
+        "noIngredientMatch": "no ingredient matches this",
+        "matchCount": {
+            "one": "{count} recipe matches the filters",
+            "other": "{count} recipes match the filters"
+        },
+        "notEnough": {
+            "one": "not enough recipes for {count} day",
+            "other": "not enough recipes for {count} days"
+        },
+        "noMatches": "No recipes match these filters. Try fewer or different ingredients.",
+        "day": "Day",
+        "keep": "Keep",
+        "keepHelp": "Ticked days stay as they are when you shuffle. Changing a recipe ticks it automatically.",
+        "alreadyPlanned": "Already on the menu: {name}",
+        "notSelected": "Not planned",
+        "noRecipe": "— no recipe —",
+        "emptyDay": "No matching recipe left for this day."
     }
 }
