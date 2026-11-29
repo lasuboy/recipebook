@@ -218,12 +218,12 @@ folder to the server, make the file executable and point the systemd service at 
 
 ```ini
 WorkingDirectory=/opt/recipebook
-ExecStart=/opt/recipebook/recipebook-v0.1.0
+ExecStart=/opt/recipebook/recipebook-v0.2.0
 Environment=DB_PATH=/var/lib/recipebook/app.db
 ```
 
 ```sh
-chmod +x /opt/recipebook/recipebook-v0.1.0
+chmod +x /opt/recipebook/recipebook-v0.2.0
 ```
 
 The Linux build targets glibc-based distributions (Debian, Ubuntu, Raspberry Pi OS), not

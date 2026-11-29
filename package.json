@@ -1,6 +1,6 @@
 {
   "name": "recipebook",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A recipe book and weekly menu planner with a web UI and a JSON API for Home Assistant.",
   "main": "app.js",
   "scripts": {
