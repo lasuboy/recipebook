@@ -3,10 +3,13 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const expressLayouts = require('express-ejs-layouts');
+const ejs = require('ejs');
+const { DATA_DIR } = require('./lib/paths');
 
 //-- Settings -------------------------------------------------------------------------------------
 // Values already set in the environment (e.g. by systemd or Docker) take precedence over the file.
-const SETTINGS_FILE = path.join(__dirname, 'settings', 'settings.env');
+// In a built executable the file is read from settings/ next to the executable.
+const SETTINGS_FILE = path.join(DATA_DIR, 'settings', 'settings.env');
 if (fs.existsSync(SETTINGS_FILE)) {
     process.loadEnvFile(SETTINGS_FILE);
 }
@@ -34,6 +37,9 @@ const FLASH_MESSAGES = new Set([
 
 //-- View engine + layouts ------------------------------------------------------------------------
 const app = express();
+// Registered explicitly: Express would otherwise require('ejs') by name at runtime, which
+// the executable builder cannot detect.
+app.engine('ejs', ejs.__express);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(expressLayouts);

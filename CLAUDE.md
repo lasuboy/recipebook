@@ -16,6 +16,8 @@ configuration and deployment.
 - `npm run dev`: run with nodemon
 - `npm test`: run tests with `node:test` against an in-memory database
 - `npm run build:css`: compile `scss/style.scss` to `public/css/style.css`; commit both
+- `npm run build`: standalone executables with `@yao-pkg/pkg` into
+  `dist/<platform>/recipebook-v<version>` (`node build.js linux|win|macos [--arch=arm64] [--node=22]`)
 
 ## Conventions
 
@@ -38,5 +40,11 @@ configuration and deployment.
   requests must go through `fetchPage()`, which blocks private/local addresses at connect
   time. Ingredient parsing is best effort; add real-world lines to `test/import.test.js`
   when fixing a parsing case.
+- **Executable builds**: files read at runtime must be listed in `pkg.assets` in
+  `package.json`. Locate writable or user-edited files (database, settings) with
+  `DATA_DIR` from `lib/paths.js`, never `__dirname`, which is read-only inside the
+  executable. Modules loaded by name at runtime must be required explicitly (as `ejs` is in
+  `app.js`). `buildConfig()` in `build.js` bundles only the target's better-sqlite3
+  prebuild; a new native addon needs the same treatment there.
 - **No login**: the app runs in a home network. Pages must keep working without
   JavaScript where practical; `public/scripts/app.js` only enhances them.

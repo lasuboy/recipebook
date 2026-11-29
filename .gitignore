@@ -133,3 +133,6 @@ dist
 app.db
 app.db-wal
 app.db-shm
+
+# Temporary pkg configs written by build.js
+.pkg-build-*.json

@@ -8,7 +8,8 @@
     "dev": "nodemon --ext js,ejs,json,env app.js",
     "test": "node --test",
     "build:css": "sass --load-path=node_modules scss/style.scss public/css/style.css --style=compressed --quiet-deps",
-    "watch:css": "sass --load-path=node_modules --watch scss/style.scss public/css/style.css --quiet-deps"
+    "watch:css": "sass --load-path=node_modules --watch scss/style.scss public/css/style.css --quiet-deps",
+    "build": "node build.js"
   },
   "repository": {
     "type": "git",
@@ -26,7 +27,7 @@
   },
   "homepage": "https://github.com/lasuboy/recipebook#readme",
   "dependencies": {
-    "better-sqlite3": "^12.9.0",
+    "better-sqlite3": "^13.2.0",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.1",
     "ejs": "^3.1.10",
@@ -35,9 +36,20 @@
     "sass": "^1.99.0"
   },
   "devDependencies": {
+    "@yao-pkg/pkg": "^6.26.1",
     "nodemon": "^3.1.11"
   },
   "engines": {
-    "node": ">=20.12"
+    "node": ">=22"
+  },
+  "pkg": {
+    "assets": [
+      "views/**/*",
+      "public/**/*",
+      "locales/*.json",
+      "node_modules/bootstrap/dist/js/*",
+      "node_modules/bootstrap-icons/icons/*",
+      "node_modules/bootstrap-icons/font/**/*"
+    ]
   }
 }

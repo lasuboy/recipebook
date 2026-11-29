@@ -42,12 +42,12 @@ can reach it can add, edit and delete recipes. Do not expose it to the internet.
 
 ## Requirements
 
-- Node.js 20.12 or newer (developed on Node.js 24)
+- Node.js 22 or newer (developed on Node.js 24)
 - npm
 
-The app runs on Windows and Linux. The `better-sqlite3` package contains a native module,
-so run `npm ci` on the machine that runs the app instead of copying `node_modules` from
-another operating system.
+The app runs on Windows and Linux. The `better-sqlite3` package contains a native module;
+it ships prebuilt binaries for Windows, Linux (glibc and musl) and macOS on x64 and arm64,
+so nothing is compiled during `npm ci`.
 
 ## Getting started
 
@@ -193,6 +193,41 @@ sudo systemctl restart recipebook
 Database changes are applied automatically when the app starts, and existing data is kept.
 The footer shows the running version (from `version` in `package.json`), so you can check
 that the update took effect.
+
+### Standalone executable
+
+Instead of installing Node.js and the source on the server, you can build a single
+executable on the development machine with [`@yao-pkg/pkg`](https://github.com/yao-pkg/pkg):
+
+```sh
+npm run build                          # Linux and Windows, x64
+node build.js linux                    # only Linux
+node build.js linux --arch=arm64       # e.g. a Raspberry Pi
+node build.js win --node=22            # another Node.js major version (default: the one running)
+```
+
+The output goes to `dist/<platform>/recipebook-v<version>` (`.exe` on Windows; non-x64
+builds go to `dist/<platform>-<arch>/`), with `settings/settings.env` copied next to it.
+The views, translations, stylesheet, Bootstrap files and the SQLite library for the target
+platform are inside the executable. The first build for each target downloads the Node.js
+base binary, so it needs an internet connection.
+
+The executable reads `settings/settings.env` and, unless `DB_PATH` is set, keeps `app.db`
+in the folder the executable is in, so that folder must be writable. On Linux, copy the
+folder to the server, make the file executable and point the systemd service at it:
+
+```ini
+WorkingDirectory=/opt/recipebook
+ExecStart=/opt/recipebook/recipebook-v0.1.0
+Environment=DB_PATH=/var/lib/recipebook/app.db
+```
+
+```sh
+chmod +x /opt/recipebook/recipebook-v0.1.0
+```
+
+The Linux build targets glibc-based distributions (Debian, Ubuntu, Raspberry Pi OS), not
+Alpine.
 
 ### Backups
 
@@ -346,7 +381,11 @@ npm run dev         # start with automatic restart on file changes (nodemon)
 npm test            # run the tests (uses an in-memory database, never app.db)
 npm run build:css   # compile scss/style.scss to public/css/style.css
 npm run watch:css   # recompile the stylesheet whenever it changes
+npm run build       # build standalone executables into dist/ (see Standalone executable)
 ```
+
+When adding files the app reads at runtime (new view folders, static files), check that
+they are covered by `pkg.assets` in `package.json`, or the executable will not find them.
 
 After changing `scss/style.scss`, run `npm run build:css` and commit the compiled
 `public/css/style.css` together with the source. The Sass compiler prints deprecation
@@ -357,10 +396,12 @@ warnings from Bootstrap's own files; they are harmless.
 ```text
 app.js              Express setup, middleware and the front page
 db.js               Database connection and schema migrations
+build.js            Builds standalone executables into dist/
 models/             Database queries and logic (recipes, ingredients, menu, planner, shopping list)
 routes/             Web pages (recipes, ingredients, menu, planner) and the JSON API (api.js)
 lib/i18n.js         Language selection, translations and number/date formatting
 lib/dates.js        Date helpers working in local time
+lib/paths.js        Where settings and the database live (next to the executable when built)
 lib/import/         Recipe import: safe page download, schema.org extraction, ingredient parsing
 locales/            Translations, one JSON file per language
 views/              EJS templates (layout, pages, partials)

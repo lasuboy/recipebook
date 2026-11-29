@@ -1,10 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
+const { DATA_DIR } = require('./lib/paths');
 
 // DB_PATH lets the Linux deployment keep the database outside the code directory,
 // e.g. DB_PATH=/var/lib/recipebook/app.db. Use ":memory:" for tests.
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'app.db');
+const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'app.db');
 
 if (DB_PATH !== ':memory:') {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
