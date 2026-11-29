@@ -4,12 +4,14 @@
 //   GET /api/health                      -> { status, schema_version }
 //   GET /api/menu/today                  -> today's menu with a short "summary" string
 //   GET /api/menu?start=YYYY-MM-DD&days=7 -> several days (start defaults to this Monday)
+//   GET /api/shopping-list?week=this|next|YYYY-MM-DD -> ingredients of that week's dishes
 //   GET /api/recipes?q=...               -> recipe search
 //   GET /api/recipes/:id                 -> one recipe with ingredients
 const express = require('express');
 const { db } = require('../db');
 const menu = require('../models/menu');
 const recipes = require('../models/recipes');
+const shopping = require('../models/shopping');
 const dates = require('../lib/dates');
 const { formatters } = require('../lib/i18n');
 
@@ -72,6 +74,34 @@ router.get('/menu', (req, res) => {
         : dates.startOfWeek(dates.today());
     const count = Math.min(Math.max(parseInt(req.query.days, 10) || 7, 1), 31);
     res.json({ start, days: menu.days(start, count).map((day) => serializeDay(req, day)) });
+});
+
+// Each item has a ready-made `label` ("Kerma 3 dl, 1 prk") for Home Assistant to-do lists.
+router.get('/shopping-list', (req, res) => {
+    const list = shopping.forWeek(shopping.resolveWeek(req.query.week));
+    const { formatNumber } = formatters(req.lang);
+    const items = list.items.map((item) => {
+        const amount = shopping.amountText(item, formatNumber);
+        return {
+            name: item.name,
+            amount: amount || null,
+            amounts: item.amounts,
+            unmeasured: item.unmeasured,
+            label: amount ? `${item.name} ${amount}` : item.name,
+            recipes: item.recipes,
+        };
+    });
+    const names = items.map((i) => i.name).join(', ');
+    res.json({
+        start: list.start,
+        end: list.end,
+        week_number: dates.isoWeek(list.start),
+        count: items.length,
+        summary: names.length > HA_STATE_MAX ? names.slice(0, HA_STATE_MAX - 1) + '…' : names,
+        items,
+        dishes: list.dishes.map((d) => ({ ...d, meal_label: req.t(`meals.${d.meal}`) })),
+        not_included: list.noRecipe,
+    });
 });
 
 router.get('/recipes', (req, res) => {

@@ -1,6 +1,7 @@
 {
     "app": {
-        "title": "Reseptikirja"
+        "title": "Reseptikirja",
+        "version": "Versio"
     },
     "nav": {
         "home": "Etusivu",
@@ -197,5 +198,17 @@
         "notSelected": "Ei suunnitella",
         "noRecipe": "— ei reseptiä —",
         "emptyDay": "Tälle päivälle ei jäänyt sopivaa reseptiä."
+    },
+    "shopping": {
+        "title": "Ostoslista",
+        "itemCount": {
+            "one": "{count} raaka-aine",
+            "other": "{count} raaka-ainetta"
+        },
+        "empty": "Tälle viikolle ei ole suunniteltu ruokia.",
+        "planLink": "Suunnittele viikko",
+        "noIngredients": "Suunnitelluissa ruoissa ei ole raaka-aineita.",
+        "asNeeded": "tarpeen mukaan",
+        "notIncluded": "Ei mukana (ei reseptiä): {names}"
     }
 }

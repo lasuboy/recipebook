@@ -1,6 +1,9 @@
 <footer class="border-top py-3 mt-4">
   <div class="container d-flex flex-wrap justify-content-between gap-2 small text-body-secondary">
-    <span><i class="bi bi-journal-bookmark me-1" aria-hidden="true"></i><%= t('app.title') %></span>
+    <span>
+      <i class="bi bi-journal-bookmark me-1" aria-hidden="true"></i><%= t('app.title') %>
+      <span class="ms-1" title="<%= t('app.version') %>">v<%= appVersion %></span>
+    </span>
     <nav class="d-flex gap-3">
       <a class="link-secondary" href="/recipes"><%= t('nav.recipes') %></a>
       <a class="link-secondary" href="/menu"><%= t('nav.menu') %></a>

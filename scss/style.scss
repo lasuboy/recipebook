@@ -47,7 +47,8 @@ body {
   color: var(--bs-primary);
 }
 
-.ingredient-list li:last-child {
+.ingredient-list li:last-child,
+.shopping-list li:last-child {
   border-bottom: 0 !important;
 }
 

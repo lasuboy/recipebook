@@ -17,12 +17,15 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
 - **Week planner**: fill the week with random recipes, optionally only ones that use
   certain ingredients and never ones that contain others. Keep the days you like, shuffle
   the rest and add the result to the weekly menu. See [Week planner](#week-planner).
+- **Shopping list**: the front page lists every ingredient of the dishes planned for this
+  week or next week, combined per ingredient (e.g. 2 dl + 500 ml cream = 7 dl). Home
+  Assistant can read it too.
 - **Languages**: English and Finnish. The first visit follows the browser's language, and
   the choice can be changed from the navbar.
 - **Light and dark theme**: choose light, dark or automatic (follows the operating system)
   from the navbar. The choice is remembered per browser.
 - **Home Assistant**: a read-only JSON API, for example for showing today's dinner on a
-  dashboard.
+  dashboard or copying the shopping list to a Home Assistant to-do list.
 
 There is no login. The app is meant to run inside a trusted home network, and anyone who
 can reach it can add, edit and delete recipes. Do not expose it to the internet.
@@ -173,6 +176,8 @@ sudo systemctl restart recipebook
 ```
 
 Database changes are applied automatically when the app starts, and existing data is kept.
+The footer shows the running version (from `version` in `package.json`), so you can check
+that the update took effect.
 
 ### Backups
 
@@ -196,6 +201,7 @@ names. Without it, the request's `Accept-Language` header is used.
 | `GET /api/health` | `{ "status": "ok", "schema_version": 2 }` |
 | `GET /api/menu/today` | Today's menu (see below). |
 | `GET /api/menu?start=YYYY-MM-DD&days=7` | Several days. `start` defaults to this week's Monday; `days` can be 1–31. |
+| `GET /api/shopping-list?week=this` | Shopping list for `this` week (default), `next` week or the week containing a `YYYY-MM-DD` date (see below). |
 | `GET /api/recipes?q=search+words` | Recipes matching the search, or all recipes without `q`. |
 | `GET /api/recipes/:id` | One recipe with its ingredients, or 404. |
 
@@ -245,6 +251,72 @@ sensor:
     scan_interval: 900
 ```
 
+### Shopping list in Home Assistant
+
+`/api/shopping-list` returns the same list as the front page. Each item has a ready-made
+`label` such as `"Kermaa 5 dl, 1 prk"`:
+
+```json
+{
+  "start": "2026-11-30",
+  "end": "2026-12-06",
+  "week_number": 49,
+  "count": 2,
+  "summary": "Kermaa, Lohta",
+  "items": [
+    {
+      "name": "Kermaa",
+      "amount": "5 dl, 1 prk",
+      "amounts": [{ "quantity": 5, "unit": "dl" }, { "quantity": 1, "unit": "prk" }],
+      "unmeasured": false,
+      "label": "Kermaa 5 dl, 1 prk",
+      "recipes": ["Lohikeitto"]
+    }
+  ],
+  "dishes": [{ "date": "2026-11-30", "meal": "dinner", "meal_label": "Päivällinen", "name": "Lohikeitto", "recipe_id": 2 }],
+  "not_included": []
+}
+```
+
+`unmeasured` is `true` when some recipe lists the ingredient without an amount (shown as
+"as needed"). `not_included` lists planned dishes without a recipe.
+
+To copy next week's list into a Home Assistant to-do list (such as the built-in Shopping
+List), add a sensor and a script to `configuration.yaml`:
+
+```yaml
+sensor:
+  - platform: rest
+    name: Recipe book shopping list
+    unique_id: recipebook_shopping_list
+    resource: http://recipes.home:8080/api/shopping-list?week=next&lang=fi
+    value_template: "{{ value_json.count }}"
+    json_attributes:
+      - start
+      - items
+    scan_interval: 3600
+
+script:
+  recipebook_to_shopping_list:
+    alias: Copy recipe book shopping list
+    sequence:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.recipe_book_shopping_list
+      - repeat:
+          for_each: "{{ state_attr('sensor.recipe_book_shopping_list', 'items') | map(attribute='label') | list }}"
+          sequence:
+            - action: todo.add_item
+              target:
+                entity_id: todo.shopping_list
+              data:
+                item: "{{ repeat.item }}"
+```
+
+Run the script from a dashboard button or an automation (for example every Sunday
+evening). Each run adds the items again, so run it once per week. The sensor's state is
+the number of items.
+
 The API is read-only for now.
 
 ## Development
@@ -265,8 +337,8 @@ warnings from Bootstrap's own files; they are harmless.
 ```text
 app.js              Express setup, middleware and the front page
 db.js               Database connection and schema migrations
-models/             Database queries and input validation (recipes, menu)
-routes/             Web pages (recipes, menu) and the JSON API (api.js)
+models/             Database queries and logic (recipes, menu, planner, shopping list)
+routes/             Web pages (recipes, menu, planner) and the JSON API (api.js)
 lib/i18n.js         Language selection, translations and number/date formatting
 lib/dates.js        Date helpers working in local time
 lib/import/         Recipe import: safe page download, schema.org extraction, ingredient parsing

@@ -1,6 +1,7 @@
 {
     "app": {
-        "title": "Recipe book"
+        "title": "Recipe book",
+        "version": "Version"
     },
     "nav": {
         "home": "Home",
@@ -197,5 +198,17 @@
         "notSelected": "Not planned",
         "noRecipe": "— no recipe —",
         "emptyDay": "No matching recipe left for this day."
+    },
+    "shopping": {
+        "title": "Shopping list",
+        "itemCount": {
+            "one": "{count} ingredient",
+            "other": "{count} ingredients"
+        },
+        "empty": "No dishes are planned for this week.",
+        "planLink": "Plan the week",
+        "noIngredients": "The planned dishes have no ingredients listed.",
+        "asNeeded": "as needed",
+        "notIncluded": "Not included (no recipe): {names}"
     }
 }

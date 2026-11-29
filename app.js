@@ -18,6 +18,7 @@ require('./db');
 const i18n = require('./lib/i18n');
 const recipes = require('./models/recipes');
 const menu = require('./models/menu');
+const shopping = require('./models/shopping');
 const dates = require('./lib/dates');
 
 //-- Constant values ------------------------------------------------------------------------------
@@ -37,6 +38,8 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(expressLayouts);
 app.set('layout', 'layout');
 app.disable('x-powered-by');
+// Shown in the footer; read once at startup, so a new version appears after a restart.
+app.locals.appVersion = require('./package.json').version;
 // Set TRUST_PROXY=1 when running behind a reverse proxy (e.g. nginx or Home Assistant ingress),
 // so generated links use the proxy's protocol and host.
 if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
@@ -69,9 +72,13 @@ app.use('/planner', require('./routes/planner'));
 
 app.get('/', (req, res) => {
     const [today] = menu.days(dates.today(), 1);
+    const shoppingWeek = req.query.shop === 'next' ? 'next' : 'this';
     res.render('pages/index', {
         today,
         recent: recipes.search({ limit: 6 }),
+        shoppingWeek,
+        shoppingList: shopping.forWeek(shopping.resolveWeek(shoppingWeek)),
+        shoppingAmount: (item) => shopping.amountText(item, res.locals.formatNumber),
     });
 });
 
