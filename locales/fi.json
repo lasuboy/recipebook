@@ -116,7 +116,12 @@
                 "tooLarge": "Sivu on liian suuri tuotavaksi.",
                 "noRecipe": "Sivulta ei löytynyt reseptitietoja. Sivusto ei ehkä sisällä niitä; kirjoita resepti käsin."
             }
-        }
+        },
+        "or": "tai",
+        "addAlternative": "Lisää korvaava raaka-aine",
+        "alternatives": "Korvaavat raaka-aineet",
+        "alternativesPlaceholder": "Vaihtoehdot, esim. limemehua",
+        "alternativesHelp": "Raaka-aineet, joita voi käyttää samalla määrällä tilalle. Erota pilkulla."
     },
     "menu": {
         "title": "Viikkomenu",
@@ -255,6 +260,8 @@
         "deleted": "Raaka-aine poistettiin.",
         "errors": {
             "same": "Valitse eri raaka-aine kuin poistettava."
-        }
+        },
+        "asAlternative": "vaihtoehtona",
+        "removeHelp": "Jos sillä on vaihtoehtoja, ensimmäinen vaihtoehto tulee sen tilalle."
     }
 }

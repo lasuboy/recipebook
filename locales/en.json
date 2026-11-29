@@ -116,7 +116,12 @@
                 "tooLarge": "The page is too large to import.",
                 "noRecipe": "No recipe data was found on the page. The site may not include it; type the recipe in by hand."
             }
-        }
+        },
+        "or": "or",
+        "addAlternative": "Add an alternative ingredient",
+        "alternatives": "Alternative ingredients",
+        "alternativesPlaceholder": "Alternatives, e.g. lime juice",
+        "alternativesHelp": "Ingredients that can be used instead, with the same amount. Separate with commas."
     },
     "menu": {
         "title": "Weekly menu",
@@ -255,6 +260,8 @@
         "deleted": "Ingredient deleted.",
         "errors": {
             "same": "Choose a different ingredient than the one being deleted."
-        }
+        },
+        "asAlternative": "as an alternative",
+        "removeHelp": "Where it has alternatives, the first alternative takes its place."
     }
 }

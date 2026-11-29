@@ -82,16 +82,18 @@ router.get('/shopping-list', (req, res) => {
     const { formatNumber } = formatters(req.lang);
     const items = list.items.map((item) => {
         const amount = shopping.amountText(item, formatNumber);
+        const fullName = shopping.itemName(item, req.t('recipe.or'));
         return {
             name: item.name,
             amount: amount || null,
             amounts: item.amounts,
             unmeasured: item.unmeasured,
-            label: amount ? `${item.name} ${amount}` : item.name,
+            label: amount ? `${fullName} ${amount}` : fullName,
             recipes: item.recipes,
+            alternatives: item.alternatives,
         };
     });
-    const names = items.map((i) => i.name).join(', ');
+    const names = list.items.map((i) => shopping.itemName(i, req.t('recipe.or'))).join(', ');
     res.json({
         start: list.start,
         end: list.end,

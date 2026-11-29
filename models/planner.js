@@ -38,20 +38,29 @@ function termMatches(ingredientName, term) {
 /**
  * Filters all recipes by ingredient terms.
  * include: recipe must contain an ingredient matching any term (mode "any") or every term (mode "all").
- * exclude: recipe must not contain any ingredient matching any of these terms.
+ *          An alternative ingredient counts ("sitruuna- tai limemehua" matches "lime").
+ * exclude: recipe must not need an ingredient matching any of these terms. A row whose
+ *          alternative avoids every excluded term does not block the recipe.
  * Returns { candidates: [{id, name, ...}], matches: { term: [ingredient names] } }.
  */
 function filterRecipes({ include = [], exclude = [], mode = 'any' } = {}) {
     const recipes = db.prepare('SELECT id, name, preptime_minutes, portions FROM recipes ORDER BY id').all();
     const links = db.prepare(`
-        SELECT ri.recipe_id, i.name FROM recipe_ingredients ri
+        SELECT ri.recipe_id, ri.id AS row_id, i.name FROM recipe_ingredients ri
         JOIN ingredients i ON i.id = ri.ingredient_id
+        UNION ALL
+        SELECT ri.recipe_id, ri.id, i.name FROM recipe_ingredient_alternatives a
+        JOIN recipe_ingredients ri ON ri.id = a.recipe_ingredient_id
+        JOIN ingredients i ON i.id = a.ingredient_id
     `).all();
 
-    const ingredientsByRecipe = new Map();
-    for (const { recipe_id: id, name } of links) {
-        if (!ingredientsByRecipe.has(id)) ingredientsByRecipe.set(id, []);
-        ingredientsByRecipe.get(id).push(name);
+    // recipe id -> Map(row id -> [the row's ingredient and its alternatives])
+    const rowsByRecipe = new Map();
+    for (const { recipe_id: id, row_id: rowId, name } of links) {
+        if (!rowsByRecipe.has(id)) rowsByRecipe.set(id, new Map());
+        const rows = rowsByRecipe.get(id);
+        if (!rows.has(rowId)) rows.set(rowId, []);
+        rows.get(rowId).push(name);
     }
 
     const matches = {};
@@ -60,14 +69,15 @@ function filterRecipes({ include = [], exclude = [], mode = 'any' } = {}) {
         matches[term] = allNames.filter((name) => termMatches(name, term)).sort().slice(0, 10);
     }
 
-    const hasTerm = (names, term) => names.some((name) => termMatches(name, term));
+    const isExcluded = (name) => exclude.some((term) => termMatches(name, term));
+    const hasTerm = (rows, term) => rows.some((options) => options.some((name) => termMatches(name, term)));
     const candidates = recipes.filter((recipe) => {
-        const names = ingredientsByRecipe.get(recipe.id) ?? [];
-        if (exclude.some((term) => hasTerm(names, term))) return false;
+        const rows = [...(rowsByRecipe.get(recipe.id)?.values() ?? [])];
+        if (rows.some((options) => options.every(isExcluded))) return false;
         if (include.length === 0) return true;
         return mode === 'all'
-            ? include.every((term) => hasTerm(names, term))
-            : include.some((term) => hasTerm(names, term));
+            ? include.every((term) => hasTerm(rows, term))
+            : include.some((term) => hasTerm(rows, term));
     });
 
     return { candidates, matches };

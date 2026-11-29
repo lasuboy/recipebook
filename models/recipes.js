@@ -1,6 +1,7 @@
 const { db } = require('../db');
 
 const MAX_TEXT = 20000;
+const MAX_ALTERNATIVES = 5;
 
 // Escape LIKE wildcards so a search for "50%" matches literally.
 function likePattern(word) {
@@ -37,6 +38,23 @@ function toList(value) {
 }
 
 /**
+ * Alternative ingredient names from a comma-separated string or a list, without blanks,
+ * duplicates (case-insensitive) or the row's own ingredient.
+ */
+function parseAlternatives(raw, mainName) {
+    const parts = Array.isArray(raw) ? raw : String(raw ?? '').split(',');
+    const seen = new Set(mainName ? [mainName.toLocaleLowerCase()] : []);
+    const result = [];
+    for (const part of parts) {
+        const name = cleanText(part, 200);
+        if (!name || seen.has(name.toLocaleLowerCase())) continue;
+        seen.add(name.toLocaleLowerCase());
+        result.push(name);
+    }
+    return result.slice(0, MAX_ALTERNATIVES);
+}
+
+/**
  * Validates raw form/JSON input. Returns { values, errors } where errors maps a field
  * name to an i18n key. `values` is also suitable for re-rendering the form.
  */
@@ -62,9 +80,10 @@ function validate(input) {
         const rawQuantity = String(row?.quantity ?? '').trim();
         const unit = cleanText(row?.unit, 50);
         const note = cleanText(row?.note, 200);
-        if (!name && !rawQuantity && !unit && !note) continue; // blank row
+        const alternatives = parseAlternatives(row?.alternatives, name);
+        if (!name && !rawQuantity && !unit && !note && !alternatives.length) continue; // blank row
         const quantity = parseQuantity(rawQuantity);
-        const item = { name, quantity, quantity_input: rawQuantity, unit, note };
+        const item = { name, quantity, quantity_input: rawQuantity, unit, note, alternatives };
         if (!name) item.error = 'errors.ingredientName';
         else if (Number.isNaN(quantity) || quantity === 0) item.error = 'errors.quantity';
         values.ingredients.push(item);
@@ -82,11 +101,17 @@ const insertRecipeIngredient = db.prepare(`
     INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit, note, position)
     VALUES (?, ?, ?, ?, ?, ?)
 `);
+const insertAlternative = db.prepare(`
+    INSERT INTO recipe_ingredient_alternatives (recipe_ingredient_id, ingredient_id, position)
+    VALUES (?, ?, ?)
+`);
+// Alternatives go with their rows through ON DELETE CASCADE.
 const deleteRecipeIngredients = db.prepare('DELETE FROM recipe_ingredients WHERE recipe_id = ?');
 // Ingredients no recipe uses any more would otherwise linger in autocomplete forever.
 const deleteUnusedIngredients = db.prepare(`
     DELETE FROM ingredients
-    WHERE id NOT IN (SELECT DISTINCT ingredient_id FROM recipe_ingredients)
+    WHERE id NOT IN (SELECT ingredient_id FROM recipe_ingredients)
+      AND id NOT IN (SELECT ingredient_id FROM recipe_ingredient_alternatives)
 `);
 
 function ingredientId(name) {
@@ -98,9 +123,12 @@ function ingredientId(name) {
 function writeIngredients(recipeId, ingredients) {
     deleteRecipeIngredients.run(recipeId);
     ingredients.forEach((item, index) => {
-        insertRecipeIngredient.run(
+        const rowId = insertRecipeIngredient.run(
             recipeId, ingredientId(item.name), item.quantity, item.unit, item.note, index + 1
-        );
+        ).lastInsertRowid;
+        (item.alternatives ?? []).forEach((name, altIndex) => {
+            insertAlternative.run(rowId, ingredientId(name), altIndex + 1);
+        });
     });
 }
 
@@ -141,17 +169,34 @@ const remove = db.transaction((id) => {
 
 const selectRecipe = db.prepare('SELECT * FROM recipes WHERE id = ?');
 const selectIngredients = db.prepare(`
-    SELECT ri.quantity, ri.unit, ri.note, i.name
+    SELECT ri.id, ri.quantity, ri.unit, ri.note, i.name
     FROM recipe_ingredients ri
     JOIN ingredients i ON i.id = ri.ingredient_id
     WHERE ri.recipe_id = ?
     ORDER BY ri.position
 `);
 
+const selectAlternatives = db.prepare(`
+    SELECT a.recipe_ingredient_id, i.name
+    FROM recipe_ingredient_alternatives a
+    JOIN recipe_ingredients ri ON ri.id = a.recipe_ingredient_id
+    JOIN ingredients i ON i.id = a.ingredient_id
+    WHERE ri.recipe_id = ?
+    ORDER BY a.position
+`);
+
+/** The recipe with its ingredients; each ingredient has `alternatives` (names, maybe empty). */
 function get(id) {
     const recipe = selectRecipe.get(id);
     if (!recipe) return null;
-    recipe.ingredients = selectIngredients.all(id);
+    const alternatives = new Map();
+    for (const { recipe_ingredient_id: rowId, name } of selectAlternatives.all(id)) {
+        if (!alternatives.has(rowId)) alternatives.set(rowId, []);
+        alternatives.get(rowId).push(name);
+    }
+    recipe.ingredients = selectIngredients.all(id).map(({ id: rowId, ...row }) => ({
+        ...row, alternatives: alternatives.get(rowId) ?? [],
+    }));
     return recipe;
 }
 
@@ -169,10 +214,16 @@ function search({ q = '', limit = 200 } = {}) {
             JOIN ingredients i ON i.id = ri.ingredient_id
             WHERE ri.recipe_id = r.id AND fold(i.name) LIKE ? ESCAPE '\\'
         )
+        OR EXISTS (
+            SELECT 1 FROM recipe_ingredients ri
+            JOIN recipe_ingredient_alternatives a ON a.recipe_ingredient_id = ri.id
+            JOIN ingredients i ON i.id = a.ingredient_id
+            WHERE ri.recipe_id = r.id AND fold(i.name) LIKE ? ESCAPE '\\'
+        )
     )`);
     const params = words.flatMap((w) => {
         const pattern = likePattern(w);
-        return [pattern, pattern, pattern];
+        return [pattern, pattern, pattern, pattern];
     });
     const sql = `
         SELECT r.id, r.name, r.description, r.preptime_minutes, r.portions, r.created_at,

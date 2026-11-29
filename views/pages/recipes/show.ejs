@@ -41,12 +41,13 @@
         <% } %>
         <ul class="list-unstyled mb-0 ingredient-list">
           <% for (const item of recipe.ingredients) { %>
-            <li class="py-1 border-bottom">
-              <% if (item.quantity != null) { %>
-                <span class="fw-semibold" data-quantity="<%= item.quantity %>"><%= formatNumber(item.quantity) %></span>
+            <li class="py-1 border-bottom d-flex justify-content-between align-items-baseline gap-2">
+              <span class="min-w-0 text-break">
+                <%= item.name %><% for (const alt of item.alternatives) { %> <span class="text-body-secondary"><%= t('recipe.or') %></span> <%= alt %><% } %><% if (item.note) { %><span class="text-body-secondary">, <%= item.note %></span><% } %>
+              </span>
+              <% if (item.quantity != null || item.unit) { %>
+                <span class="text-nowrap fw-semibold"><% if (item.quantity != null) { %><span data-quantity="<%= item.quantity %>"><%= formatNumber(item.quantity) %></span><% } %><%= item.quantity != null && item.unit ? ' ' : '' %><%= item.unit || '' %></span>
               <% } %>
-              <% if (item.unit) { %><span class="fw-semibold"><%= item.unit %></span><% } %>
-              <%= item.name %><% if (item.note) { %><span class="text-body-secondary">, <%= item.note %></span><% } %>
             </li>
           <% } %>
         </ul>

@@ -49,7 +49,7 @@
             <% for (const item of list.items) { const amount = shoppingAmount(item); %>
               <li class="py-1 border-bottom">
                 <div class="d-flex justify-content-between gap-2">
-                  <span class="text-break"><%= item.name %></span>
+                  <span class="text-break"><%= item.name %><% for (const alt of item.alternatives) { %> <span class="text-body-secondary"><%= t('recipe.or') %></span> <%= alt %><% } %></span>
                   <span class="text-nowrap fw-semibold"><%= amount %><% if (item.unmeasured) { %><span class="fw-normal text-body-secondary"><%= amount ? ' + ' : '' %><%= t('shopping.asNeeded') %></span><% } %></span>
                 </div>
                 <div class="small text-body-secondary text-truncate"><%= item.recipes.join(', ') %></div>

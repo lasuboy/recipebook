@@ -75,8 +75,18 @@
     });
   }
 
+  // Empty "or" fields stay hidden until the row's "or" button is clicked.
+  function setupRow(row) {
+    var field = row.querySelector('[data-alternatives]');
+    var button = row.querySelector('[data-row-action="alternatives"]');
+    if (!field || !button) return;
+    button.hidden = false;
+    if (!field.querySelector('input').value.trim()) field.hidden = true;
+  }
+
   function addRow(focus) {
     var row = template.content.firstElementChild.cloneNode(true);
+    setupRow(row);
     rowsContainer.appendChild(row);
     renumberRows();
     if (focus) row.querySelector('input').focus();
@@ -84,6 +94,8 @@
   }
 
   if (rowsContainer && template && recipeForm) {
+    rowsContainer.querySelectorAll('[data-ingredient-row]').forEach(setupRow);
+
     document.getElementById('addIngredient').addEventListener('click', function () {
       addRow(true);
     });
@@ -93,6 +105,12 @@
       if (!button) return;
       var row = button.closest('[data-ingredient-row]');
       var action = button.getAttribute('data-row-action');
+      if (action === 'alternatives') {
+        var field = row.querySelector('[data-alternatives]');
+        field.hidden = false;
+        field.querySelector('input').focus();
+        return;
+      }
       if (action === 'remove') {
         row.remove();
         if (!rowsContainer.querySelector('[data-ingredient-row]')) addRow(false);

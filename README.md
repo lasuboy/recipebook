@@ -5,6 +5,11 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
 
 - **Recipes**: add, edit and delete recipes with ingredients, amounts, preparation time,
   portions and instructions. Ingredient names autocomplete from earlier recipes.
+- **Alternative ingredients**: an ingredient row can list ingredients that can be used
+  instead with the same amount, e.g. "1 rkl sitruunamehua *or* limemehua". Click **or**
+  next to the ingredient name in the recipe form and separate several with commas.
+  Recipe import does not split these; it adds "sitruuna- tai limemehua" as one ingredient
+  for you to correct.
 - **Ingredients**: a page (linked from the recipe list and the footer) for renaming
   ingredients in every recipe at once. Renaming to a name that already exists offers to
   merge the two (e.g. "kermaa" into "Kerma"). Deleting an ingredient that recipes use asks
@@ -92,6 +97,11 @@ ending in -i also match their changed stem (`lohi` finds "lohta"). A term can ma
 than intended (`kana` also finds "kananmunaa"), so the page lists which ingredient names
 each term matched. If there are fewer matching recipes than days, the remaining days are
 left empty rather than repeating a recipe.
+
+Alternative ingredients count too: a row "kermaa *or* kaurakermaa" matches a **use** term
+for either, and leaving out `kerma` does not block the recipe, because oat cream can be
+used instead. A recipe is left out only when some row has no option without the excluded
+ingredients.
 
 ## Importing recipes
 
@@ -275,7 +285,8 @@ sensor:
       "amounts": [{ "quantity": 5, "unit": "dl" }, { "quantity": 1, "unit": "prk" }],
       "unmeasured": false,
       "label": "Kermaa 5 dl, 1 prk",
-      "recipes": ["Lohikeitto"]
+      "recipes": ["Lohikeitto"],
+      "alternatives": []
     }
   ],
   "dishes": [{ "date": "2026-11-30", "meal": "dinner", "meal_label": "Päivällinen", "name": "Lohikeitto", "recipe_id": 2 }],
@@ -284,7 +295,11 @@ sensor:
 ```
 
 `unmeasured` is `true` when some recipe lists the ingredient without an amount (shown as
-"as needed"). `not_included` lists planned dishes without a recipe.
+"as needed"). `not_included` lists planned dishes without a recipe. `alternatives` lists
+ingredients that can be bought instead, and `label` then includes them (`"Sitruunamehua
+tai limemehua 1 rkl"`). Rows with alternatives are combined only with rows that have the
+same alternatives, so they stay separate from recipes that need exactly that ingredient.
+Ingredients in `/api/recipes/:id` have the same `alternatives` field.
 
 To copy next week's list into a Home Assistant to-do list (such as the built-in Shopping
 List), add a sensor and a script to `configuration.yaml`:

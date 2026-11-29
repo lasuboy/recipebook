@@ -58,7 +58,7 @@ test('delete with a replacement keeps amounts, units and notes', () => {
     const result = ingredients.remove(idOf('Kerma'), { replaceWith: 'Ruokakerma' });
     assert.equal(result.status, 'replaced');
     assert.deepEqual(recipes.get(soup).ingredients[0],
-        { quantity: 2, unit: 'dl', note: 'rasvaton', name: 'Ruokakerma' });
+        { quantity: 2, unit: 'dl', note: 'rasvaton', name: 'Ruokakerma', alternatives: [] });
     assert.equal(idOf('Kerma'), undefined);
 
     // Replacing with an existing ingredient reuses it.

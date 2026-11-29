@@ -83,6 +83,23 @@ const MIGRATIONS = [
     CREATE INDEX idx_menu_entries_date ON menu_entries (date);
     CREATE INDEX idx_menu_entries_recipe ON menu_entries (recipe_id);
     `,
+
+    // 3: alternative ingredients ("1 rkl sitruuna- tai limemehua")
+    `
+    -- Other ingredients that can be used instead of a row's ingredient, with the same
+    -- amount, unit and note. The row's own ingredient is the first choice.
+    CREATE TABLE recipe_ingredient_alternatives (
+        id INTEGER PRIMARY KEY,
+        recipe_ingredient_id INTEGER NOT NULL REFERENCES recipe_ingredients(id) ON DELETE CASCADE,
+        ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),
+        position INTEGER NOT NULL,
+        UNIQUE (recipe_ingredient_id, position),
+        UNIQUE (recipe_ingredient_id, ingredient_id)
+    ) STRICT;
+
+    CREATE INDEX idx_recipe_ingredient_alternatives_ingredient
+        ON recipe_ingredient_alternatives (ingredient_id);
+    `,
 ];
 
 function init() {

@@ -25,11 +25,20 @@ const selectEntries = db.prepare(`
 `);
 
 const selectIngredients = db.prepare(`
-    SELECT ri.ingredient_id, i.name, ri.quantity, ri.unit
+    SELECT ri.id, ri.ingredient_id, i.name, ri.quantity, ri.unit
     FROM recipe_ingredients ri
     JOIN ingredients i ON i.id = ri.ingredient_id
     WHERE ri.recipe_id = ?
     ORDER BY ri.position
+`);
+
+const selectAlternatives = db.prepare(`
+    SELECT a.recipe_ingredient_id, a.ingredient_id, i.name
+    FROM recipe_ingredient_alternatives a
+    JOIN recipe_ingredients ri ON ri.id = a.recipe_ingredient_id
+    JOIN ingredients i ON i.id = a.ingredient_id
+    WHERE ri.recipe_id = ?
+    ORDER BY a.position
 `);
 
 /**
@@ -37,10 +46,12 @@ const selectIngredients = db.prepare(`
  * Returns {
  *   start, end,
  *   dishes:   [{ date, meal, name, recipe_id }]  every dish cooked that week
- *   items:    [{ id, name, amounts: [{ quantity, unit }], unmeasured, recipes: [names] }]
+ *   items:    [{ id, name, alternatives: [names], amounts: [{ quantity, unit }], unmeasured, recipes: [names] }]
  *   noRecipe: [names] dishes without a recipe, so without ingredients
  * }
  * `unmeasured` is true when at least one recipe lists the ingredient without an amount.
+ * Rows with alternatives ("sitruuna- tai limemehua") are combined only with rows that have
+ * the same alternatives, so a recipe that needs exactly lemon juice stays separate.
  */
 function forWeek(start) {
     const end = dates.addDays(start, 6);
@@ -49,13 +60,21 @@ function forWeek(start) {
 
     for (const entry of entries) {
         if (!entry.recipe_id) continue;
+        const alternatives = new Map();
+        for (const alt of selectAlternatives.all(entry.recipe_id)) {
+            if (!alternatives.has(alt.recipe_ingredient_id)) alternatives.set(alt.recipe_ingredient_id, []);
+            alternatives.get(alt.recipe_ingredient_id).push(alt);
+        }
         for (const row of selectIngredients.all(entry.recipe_id)) {
-            if (!items.has(row.ingredient_id)) {
-                items.set(row.ingredient_id, {
-                    id: row.ingredient_id, name: row.name, sums: new Map(), unmeasured: false, recipes: new Set(),
+            const alts = alternatives.get(row.id) ?? [];
+            const itemKey = [row.ingredient_id, ...alts.map((a) => a.ingredient_id).sort((a, b) => a - b)].join('|');
+            if (!items.has(itemKey)) {
+                items.set(itemKey, {
+                    id: row.ingredient_id, name: row.name, alternatives: alts.map((a) => a.name),
+                    sums: new Map(), unmeasured: false, recipes: new Set(),
                 });
             }
-            const item = items.get(row.ingredient_id);
+            const item = items.get(itemKey);
             item.recipes.add(entry.recipe_name);
 
             if (row.quantity == null) {
@@ -84,7 +103,8 @@ function forWeek(start) {
             })),
             recipes: [...recipes],
         }))
-        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base' }));
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base' })
+            || a.alternatives.length - b.alternatives.length);
 
     return {
         start,
@@ -112,8 +132,14 @@ function amountText(item, formatNumber) {
         .join(', ');
 }
 
+/** The item's name with its alternatives, e.g. "Sitruunamehua tai limemehua"; `or` is translated. */
+function itemName(item, or) {
+    return [item.name, ...(item.alternatives ?? [])].join(` ${or} `);
+}
+
 module.exports = {
     forWeek,
     resolveWeek,
     amountText,
+    itemName,
 };

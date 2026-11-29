@@ -2,7 +2,7 @@
   const invalid = (field) => errors[field] ? ' is-invalid' : '';
   const used = ingredient.recipes.length > 0;
   // Recipes where this is the only ingredient would be left with none if it is removed.
-  const emptied = ingredient.recipes.filter((r) => r.ingredient_count === r.uses);
+  const emptied = ingredient.recipes.filter((r) => r.removable_rows > 0 && r.ingredient_count === r.removable_rows);
 %>
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
@@ -68,6 +68,7 @@
               <input class="form-check-input" type="radio" name="action" id="actionRemove" value="remove"
                 <%= form.action === 'remove' ? 'checked' : '' %> />
               <label class="form-check-label" for="actionRemove"><%= t('ingredients.actionRemove') %></label>
+              <div class="form-text"><%= t('ingredients.removeHelp') %></div>
               <% if (emptied.length) { %>
                 <div class="form-text text-warning-emphasis">
                   <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i><%= t('ingredients.emptiedWarning', { count: emptied.length }) %>
@@ -92,6 +93,7 @@
             <li class="list-group-item">
               <a href="/recipes/<%= recipe.id %>"><%= recipe.name %></a>
               <% if (recipe.uses > 1) { %><span class="text-body-secondary small">(<%= t('ingredients.times', { count: recipe.uses }) %>)</span><% } %>
+              <% if (recipe.alternative_uses > 0) { %><span class="badge text-bg-light border"><%= t('ingredients.asAlternative') %></span><% } %>
             </li>
           <% } %>
         </ul>
