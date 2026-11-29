@@ -34,5 +34,9 @@ configuration and deployment.
   keys as error messages); routes re-render the form with status 400 on errors.
 - **JSON API** (`routes/api.js`) is used by Home Assistant. Keep existing response fields
   stable; add new fields rather than renaming or removing them.
+- **Recipe import** (`lib/import/`) only fills the form; it never saves. All outgoing
+  requests must go through `fetchPage()`, which blocks private/local addresses at connect
+  time. Ingredient parsing is best effort; add real-world lines to `test/import.test.js`
+  when fixing a parsing case.
 - **No login**: the app runs in a home network. Pages must keep working without
   JavaScript where practical; `public/scripts/app.js` only enhances them.

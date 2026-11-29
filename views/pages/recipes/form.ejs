@@ -9,6 +9,41 @@
 %>
 <h1 class="h3 mb-3"><%= isEdit ? t('recipe.editTitle') : t('recipe.newTitle') %></h1>
 
+<% if (!isEdit) { %>
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="post" action="/recipes/import" data-loading>
+        <label class="form-label fw-semibold" for="importUrl">
+          <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><%= t('recipe.import.title') %>
+        </label>
+        <div class="input-group has-validation">
+          <input class="form-control<%= importError ? ' is-invalid' : '' %>" type="url" id="importUrl" name="url"
+            value="<%= importUrl %>" placeholder="https://" required aria-describedby="importHelp" />
+          <button class="btn btn-outline-primary" type="submit">
+            <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true" data-loading-spinner></span><%= t('recipe.import.button') %>
+          </button>
+          <% if (importError) { %>
+            <div class="invalid-feedback"><%= t('recipe.import.errors.' + importError.code, { status: importError.status }) %></div>
+          <% } %>
+        </div>
+        <div id="importHelp" class="form-text"><%= t('recipe.import.help') %></div>
+      </form>
+    </div>
+  </div>
+<% } %>
+
+<% if (imported) { %>
+  <div class="alert alert-info" role="status">
+    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+    <%= t('recipe.import.success', { site: imported.host }) %>
+    <% if (imported.warnings.length) { %>
+      <ul class="mb-0 mt-2">
+        <% for (const warning of imported.warnings) { %><li><%= t('recipe.import.warnings.' + warning) %></li><% } %>
+      </ul>
+    <% } %>
+  </div>
+<% } %>
+
 <% if (hasErrors) { %>
   <div class="alert alert-danger" role="alert"><%= t('errors.formErrors') %></div>
 <% } %>

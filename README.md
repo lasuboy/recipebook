@@ -5,6 +5,8 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
 
 - **Recipes**: add, edit and delete recipes with ingredients, amounts, preparation time,
   portions and instructions. Ingredient names autocomplete from earlier recipes.
+- **Import from a link**: paste the address of a recipe page and the new-recipe form is
+  filled in for you to check before saving. See [Importing recipes](#importing-recipes).
 - **Search**: find recipes by name, description or ingredient. Every word must match, and
   matching ignores case, including Finnish letters (`äidin` finds "Äidin lihakeitto").
 - **Portion scaling**: on a recipe page, change the number of portions and the ingredient
@@ -58,6 +60,40 @@ environment (for example by systemd or Docker) take precedence over the file.
 | `TZ` | system time zone | Time zone used to decide what "today" is, e.g. `Europe/Helsinki`. |
 | `BASE_URL` | taken from the request | Base address used for links in API responses, e.g. `http://recipes.home:8080`. |
 | `TRUST_PROXY` | not set | Set to `1` when the app runs behind a reverse proxy, so links use the proxy's address. |
+| `IMPORT_ALLOW_PRIVATE` | not set | Set to `1` to allow importing recipes from addresses inside your own network (see [Importing recipes](#importing-recipes)). |
+
+## Importing recipes
+
+On the **Add recipe** page, paste the address of a recipe page and press **Fetch recipe**.
+The app downloads the page and fills in the form, but does not save anything. Check the
+fields, fix what is wrong and press **Save**. Each imported ingredient shows the original
+line from the site underneath, so the split into amount, unit and name is easy to check.
+
+The importer reads the recipe data (schema.org Recipe) that many recipe sites include
+for search engines. It works with, for example:
+
+| Site | Works | Notes |
+| --- | --- | --- |
+| [Valio](https://www.valio.fi/reseptit/) | Yes | Decorations listed as "0 kg" become ingredients without an amount. |
+| [Kotikokki](https://www.kotikokki.net/reseptit/) | Yes | Instructions often include the author's notes and tips; edit them as needed. |
+| [K-Ruoka](https://www.k-ruoka.fi/reseptit) | No | The site blocks automated downloads (Cloudflare bot protection). |
+
+Sites that do not include recipe data, or that block automated downloads, show an error
+message and the recipe has to be typed in by hand.
+
+Things to check after an import:
+
+- **Ingredients**: amounts, units and names are guessed from text such as
+  "1 prk (3,3 dl) kuohukermaa". Text in parentheses, text after a comma and Finnish
+  preparation words at the end (e.g. "hienonnettuna") go to the note.
+  Finnish names stay in the form the site uses (e.g. "sipulia" rather than "sipuli").
+- **Preparation time**: the total time from the site, which may include waiting time
+  (e.g. "overnight in the fridge").
+- **Images** are not imported.
+
+For safety, the importer only downloads from public internet addresses, so it cannot be
+used to reach devices in your home network. If you run your own recipe site at home, set
+`IMPORT_ALLOW_PRIVATE=1` to allow it.
 
 ## Running on Linux
 
@@ -210,6 +246,7 @@ models/             Database queries and input validation (recipes, menu)
 routes/             Web pages (recipes, menu) and the JSON API (api.js)
 lib/i18n.js         Language selection, translations and number/date formatting
 lib/dates.js        Date helpers working in local time
+lib/import/         Recipe import: safe page download, schema.org extraction, ingredient parsing
 locales/            Translations, one JSON file per language
 views/              EJS templates (layout, pages, partials)
 public/scripts/     Browser script: theme switch, ingredient rows, portion scaling

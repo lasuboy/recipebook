@@ -34,8 +34,14 @@
         "add": "Lisää",
         "remove": "Poista",
         "minutes": "{count} min",
-        "portions": { "one": "{count} annos", "other": "{count} annosta" },
-        "days": { "one": "{count} päivä", "other": "{count} päivää" }
+        "portions": {
+            "one": "{count} annos",
+            "other": "{count} annosta"
+        },
+        "days": {
+            "one": "{count} päivä",
+            "other": "{count} päivää"
+        }
     },
     "home": {
         "today": "Tänään",
@@ -71,15 +77,44 @@
         "deleteConfirm": "Poistetaanko resepti \"{name}\"? Se poistetaan myös viikkomenusta.",
         "noRecipes": "Reseptejä ei ole vielä.",
         "noResults": "Haulla \"{q}\" ei löytynyt reseptejä.",
-        "results": { "one": "{count} resepti", "other": "{count} reseptiä" },
-        "ingredientCount": { "one": "{count} raaka-aine", "other": "{count} raaka-ainetta" },
+        "results": {
+            "one": "{count} resepti",
+            "other": "{count} reseptiä"
+        },
+        "ingredientCount": {
+            "one": "{count} raaka-aine",
+            "other": "{count} raaka-ainetta"
+        },
         "scalePortions": "Annoksia",
         "scaleHelp": "Määrät lasketaan annosmäärän mukaan.",
         "addToMenu": "Lisää viikkomenuun",
         "planned": "Suunniteltu",
         "created": "Resepti tallennettu.",
         "updated": "Resepti päivitetty.",
-        "deleted": "Resepti poistettu."
+        "deleted": "Resepti poistettu.",
+        "import": {
+            "title": "Tuo linkistä",
+            "button": "Hae resepti",
+            "help": "Liitä reseptisivun osoite. Lomake täytetään, mutta sitä ei tallenneta, joten voit tarkistaa sen ensin. Toimii sivustoilla, jotka sisältävät reseptitiedot, kuten Valio ja Kotikokki.",
+            "success": "Resepti tuotiin sivustolta {site}. Mitään ei ole vielä tallennettu: tarkista kentät, erityisesti raaka-aineet, ja paina sitten Tallenna.",
+            "original": "Alkuperäinen: {text}",
+            "warnings": {
+                "noName": "Sivulla ei ollut reseptin nimeä.",
+                "noIngredients": "Raaka-aineita ei löytynyt. Lisää ne käsin.",
+                "noInstructions": "Valmistusohjetta ei löytynyt. Lisää se käsin."
+            },
+            "errors": {
+                "invalidUrl": "Anna koko verkko-osoite, joka alkaa http:// tai https://.",
+                "blocked": "Oman verkkosi osoitteista ei voi tuoda reseptejä.",
+                "fetchFailed": "Sivua ei voitu ladata. Tarkista osoite ja yritä uudelleen.",
+                "timeout": "Sivusto vastasi liian hitaasti. Yritä myöhemmin uudelleen.",
+                "forbidden": "Sivusto estää automaattiset lataukset (virhe {status}), joten reseptiä ei voi tuoda. Kopioi se käsin.",
+                "httpError": "Sivusto vastasi virheellä {status}. Tarkista osoite.",
+                "notHtml": "Osoite ei vie verkkosivulle.",
+                "tooLarge": "Sivu on liian suuri tuotavaksi.",
+                "noRecipe": "Sivulta ei löytynyt reseptitietoja. Sivusto ei ehkä sisällä niitä; kirjoita resepti käsin."
+            }
+        }
     },
     "menu": {
         "title": "Viikkomenu",

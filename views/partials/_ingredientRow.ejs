@@ -31,6 +31,9 @@
     <button type="button" class="btn btn-sm btn-outline-secondary" data-row-action="down" title="<%= t('recipe.moveDown') %>" aria-label="<%= t('recipe.moveDown') %>"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
     <button type="button" class="btn btn-sm btn-outline-danger" data-row-action="remove" title="<%= t('common.remove') %>" aria-label="<%= t('common.remove') %>"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
   </div>
+  <% if (item.original) { %>
+    <div class="col-12 small text-body-secondary mt-0"><%= t('recipe.import.original', { text: item.original }) %></div>
+  <% } %>
   <% if (item.error) { %>
     <div class="col-12"><div class="small text-danger"><%= t(item.error) %></div></div>
   <% } %>

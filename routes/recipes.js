@@ -2,6 +2,8 @@ const express = require('express');
 const recipes = require('../models/recipes');
 const menu = require('../models/menu');
 const dates = require('../lib/dates');
+const { fetchPage, ImportError } = require('../lib/import/fetchPage');
+const { extractRecipe } = require('../lib/import/schemaRecipe');
 
 const router = express.Router();
 
@@ -17,12 +19,15 @@ router.param('id', (req, res, next, id) => {
     next();
 });
 
-function renderForm(res, { recipe, errors = {}, status = 200 }) {
+function renderForm(res, { recipe, errors = {}, status = 200, imported = null, importError = null, importUrl = '' }) {
     res.status(status).render('pages/recipes/form', {
         title: res.locals.t(recipe.id ? 'recipe.editTitle' : 'recipe.newTitle'),
         recipe,
         errors,
         ingredientNames: recipes.ingredientNames(),
+        imported,
+        importError,
+        importUrl,
     });
 }
 
@@ -38,6 +43,29 @@ router.get('/', (req, res) => {
 
 router.get('/new', (req, res) => {
     renderForm(res, { recipe: EMPTY_RECIPE });
+});
+
+// Fills the new-recipe form from a recipe page's schema.org data. Nothing is saved:
+// the user checks the fields and saves the form normally.
+router.post('/import', async (req, res) => {
+    const url = String(req.body.url ?? '').trim().slice(0, 2000);
+    try {
+        const page = await fetchPage(url);
+        const result = extractRecipe(page.html, page.url);
+        if (!result) throw new ImportError('noRecipe');
+        renderForm(res, {
+            recipe: result.values,
+            imported: { url: page.url, host: new URL(page.url).hostname, warnings: result.warnings },
+        });
+    } catch (err) {
+        if (!(err instanceof ImportError)) throw err;
+        renderForm(res, {
+            recipe: EMPTY_RECIPE,
+            importError: { code: err.code, status: err.details.status },
+            importUrl: url,
+            status: 422,
+        });
+    }
 });
 
 router.post('/', (req, res) => {

@@ -51,6 +51,17 @@
     });
   });
 
+  // -- Slow forms (recipe import): show a spinner and prevent double submits -------------------
+  document.querySelectorAll('form[data-loading]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      var button = form.querySelector('[type="submit"]');
+      var spinner = form.querySelector('[data-loading-spinner]');
+      if (spinner) spinner.classList.remove('d-none');
+      // Disable after the submit has started, so the button's own value is not lost.
+      setTimeout(function () { if (button) button.disabled = true; }, 0);
+    });
+  });
+
   // -- Recipe form: ingredient rows ------------------------------------------------------------
   var rowsContainer = document.getElementById('ingredientRows');
   var template = document.getElementById('ingredientRowTemplate');
