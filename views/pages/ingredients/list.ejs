@@ -23,7 +23,9 @@
     <% for (const item of items) { %>
       <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2"
         href="/ingredients/<%= item.id %>">
-        <span class="min-w-0 text-break"><%= item.name %></span>
+        <span class="min-w-0 text-break"><%= item.name %>
+          <% if (item.skip_shopping) { %><i class="bi bi-cart-x text-body-secondary ms-1" title="<%= t('ingredients.notOnShoppingList') %>" aria-label="<%= t('ingredients.notOnShoppingList') %>"></i><% } %>
+        </span>
         <span class="badge rounded-pill <%= item.recipe_count ? 'text-bg-secondary' : 'text-bg-warning' %>">
           <%= t('ingredients.usedIn', { count: item.recipe_count }) %>
         </span>

@@ -41,6 +41,21 @@
       </div>
     </section>
 
+    <section class="card mb-4">
+      <div class="card-header"><h2 class="h5 mb-0"><i class="bi bi-cart me-1" aria-hidden="true"></i><%= t('ingredients.shoppingTitle') %></h2></div>
+      <div class="card-body">
+        <form method="post" action="/ingredients/<%= ingredient.id %>/shopping">
+          <div class="form-check mb-1">
+            <input class="form-check-input" type="checkbox" name="skip_shopping" id="skipShopping" value="1"
+              aria-describedby="skipShoppingHelp" <%= ingredient.skip_shopping ? 'checked' : '' %> />
+            <label class="form-check-label" for="skipShopping"><%= t('ingredients.skipShopping') %></label>
+          </div>
+          <div id="skipShoppingHelp" class="form-text mb-3"><%= t('ingredients.skipShoppingHelp') %></div>
+          <button class="btn btn-primary" type="submit"><%= t('common.save') %></button>
+        </form>
+      </div>
+    </section>
+
     <section class="card border-danger-subtle">
       <div class="card-header"><h2 class="h5 mb-0"><i class="bi bi-trash me-1" aria-hidden="true"></i><%= t('ingredients.deleteTitle') %></h2></div>
       <div class="card-body">

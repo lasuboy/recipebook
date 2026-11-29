@@ -258,6 +258,11 @@
         "merged": "Raaka-aineet yhdistettiin.",
         "replaced": "Raaka-aine korvattiin resepteissä.",
         "deleted": "Raaka-aine poistettiin.",
+        "shoppingTitle": "Ostoslista",
+        "skipShopping": "Jätä pois ostoslistalta",
+        "skipShoppingHelp": "Raaka-aineille, joita on aina saatavilla, kuten vesi. Jos raaka-ainerivillä on vaihtoehtoja, asetus seuraa rivin ensimmäistä raaka-ainetta.",
+        "notOnShoppingList": "Ei ostoslistalla",
+        "shoppingSaved": "Ostoslistan asetus tallennettiin.",
         "errors": {
             "same": "Valitse eri raaka-aine kuin poistettava."
         },

@@ -28,7 +28,9 @@ const selectIngredients = db.prepare(`
     SELECT ri.id, ri.ingredient_id, i.name, ri.quantity, ri.unit
     FROM recipe_ingredients ri
     JOIN ingredients i ON i.id = ri.ingredient_id
-    WHERE ri.recipe_id = ?
+    -- Ingredients marked as never bought (e.g. water) are left out. For a row with
+    -- alternatives this follows the row's own ingredient, the recipe's first choice.
+    WHERE ri.recipe_id = ? AND i.skip_shopping = 0
     ORDER BY ri.position
 `);
 
@@ -49,6 +51,7 @@ const selectAlternatives = db.prepare(`
  *   items:    [{ id, name, alternatives: [names], amounts: [{ quantity, unit }], unmeasured, recipes: [names] }]
  *   noRecipe: [names] dishes without a recipe, so without ingredients
  * }
+ * Ingredients marked "not on the shopping list" on the ingredients page are left out.
  * `unmeasured` is true when at least one recipe lists the ingredient without an amount.
  * Rows with alternatives ("sitruuna- tai limemehua") are combined only with rows that have
  * the same alternatives, so a recipe that needs exactly lemon juice stays separate.

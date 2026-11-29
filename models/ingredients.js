@@ -20,7 +20,7 @@ const USAGE = `
 function list({ q = '' } = {}) {
     const text = String(q).trim();
     return db.prepare(`
-        SELECT i.id, i.name, COUNT(DISTINCT u.recipe_id) AS recipe_count
+        SELECT i.id, i.name, i.skip_shopping, COUNT(DISTINCT u.recipe_id) AS recipe_count
         FROM ingredients i
         LEFT JOIN (${USAGE}) u ON u.ingredient_id = i.id
         ${text ? "WHERE fold(i.name) LIKE ? ESCAPE '\\'" : ''}
@@ -29,7 +29,7 @@ function list({ q = '' } = {}) {
     `).all(...(text ? [likePattern(text)] : []));
 }
 
-const selectIngredient = db.prepare('SELECT id, name FROM ingredients WHERE id = ?');
+const selectIngredient = db.prepare('SELECT id, name, skip_shopping FROM ingredients WHERE id = ?');
 // removable_rows: rows that would disappear if the ingredient is removed without a
 // replacement (rows with alternatives keep their first alternative instead).
 const selectRecipes = db.prepare(`
@@ -57,6 +57,7 @@ function get(id) {
 const findByName = db.prepare('SELECT id, name FROM ingredients WHERE fold(name) = fold(?)');
 const insertIngredient = db.prepare('INSERT INTO ingredients (name) VALUES (?)');
 const renameIngredient = db.prepare('UPDATE ingredients SET name = ? WHERE id = ?');
+const updateSkipShopping = db.prepare('UPDATE ingredients SET skip_shopping = ? WHERE id = ?');
 const deleteIngredient = db.prepare('DELETE FROM ingredients WHERE id = ?');
 // Changing an ingredient changes the recipes that use it, so their timestamp follows.
 const touchRecipes = db.prepare(`
@@ -172,8 +173,17 @@ const remove = db.transaction((id, { replaceWith = null } = {}) => {
     return { status: 'deleted' };
 });
 
+/**
+ * Sets whether the ingredient is left off the shopping list (e.g. water, which is never
+ * bought). Returns false if the ingredient does not exist.
+ */
+function setSkipShopping(id, skip) {
+    return updateSkipShopping.run(skip ? 1 : 0, id).changes > 0;
+}
+
 module.exports = {
     cleanName,
+    setSkipShopping,
     list,
     get,
     rename,

@@ -258,6 +258,11 @@
         "merged": "Ingredients merged.",
         "replaced": "Ingredient replaced in the recipes.",
         "deleted": "Ingredient deleted.",
+        "shoppingTitle": "Shopping list",
+        "skipShopping": "Leave off the shopping list",
+        "skipShoppingHelp": "For ingredients that are always at hand, such as water. When an ingredient row has alternatives, this follows the row's first ingredient.",
+        "notOnShoppingList": "Not on the shopping list",
+        "shoppingSaved": "Shopping list setting saved.",
         "errors": {
             "same": "Choose a different ingredient than the one being deleted."
         },

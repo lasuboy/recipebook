@@ -92,3 +92,24 @@ test('resolveWeek and amountText', () => {
     const format = (n) => String(n).replace('.', ',');
     assert.equal(shopping.amountText({ amounts: [{ quantity: 1.5, unit: 'kg' }, { quantity: 2, unit: null }] }, format), '1,5 kg, 2');
 });
+
+test('ingredients marked as not bought are left out', () => {
+    const ingredients = require('../models/ingredients');
+    const water = addRecipe('Puuro', [
+        { name: 'Vettä', quantity: '4', unit: 'dl' },
+        { name: 'Kaurahiutaleita', quantity: '2', unit: 'dl' },
+    ]);
+    plan(MONDAY, water);
+    const waterId = db.prepare("SELECT id FROM ingredients WHERE name = 'Vettä'").get().id;
+    assert.ok(item(shopping.forWeek(MONDAY), 'vettä'));
+
+    assert.equal(ingredients.setSkipShopping(waterId, true), true);
+    const list = shopping.forWeek(MONDAY);
+    assert.equal(item(list, 'vettä'), undefined);
+    assert.ok(item(list, 'kaurahiutaleita'));
+    assert.equal(ingredients.get(waterId).skip_shopping, 1);
+
+    ingredients.setSkipShopping(waterId, false);
+    assert.ok(item(shopping.forWeek(MONDAY), 'vettä'));
+    assert.equal(ingredients.setSkipShopping(999999, true), false);
+});

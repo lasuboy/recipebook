@@ -101,6 +101,12 @@ const MIGRATIONS = [
     CREATE INDEX idx_recipe_ingredient_alternatives_ingredient
         ON recipe_ingredient_alternatives (ingredient_id);
     `,
+
+    // 4: ingredients that are never bought (e.g. water) are left off the shopping list
+    `
+    ALTER TABLE ingredients ADD COLUMN skip_shopping INTEGER NOT NULL DEFAULT 0
+        CHECK (skip_shopping IN (0, 1));
+    `,
 ];
 
 function init() {

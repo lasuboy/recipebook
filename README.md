@@ -14,7 +14,8 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
   ingredients in every recipe at once. Renaming to a name that already exists offers to
   merge the two (e.g. "kermaa" into "Kerma"). Deleting an ingredient that recipes use asks
   whether to replace it with another ingredient, keeping amounts, units and notes, or to
-  remove it from those recipes.
+  remove it from those recipes. An ingredient can also be left off the shopping list
+  (e.g. water or tap water).
 - **Import from a link**: paste the address of a recipe page and the new-recipe form is
   filled in for you to check before saving. See [Importing recipes](#importing-recipes).
 - **Search**: find recipes by name, description or ingredient. Every word must match, and
@@ -28,8 +29,10 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
   certain ingredients and never ones that contain others. Keep the days you like, shuffle
   the rest and add the result to the weekly menu. See [Week planner](#week-planner).
 - **Shopping list**: the front page lists every ingredient of the dishes planned for this
-  week or next week, combined per ingredient (e.g. 2 dl + 500 ml cream = 7 dl). Home
-  Assistant can read it too.
+  week or next week, combined per ingredient (e.g. 2 dl + 500 ml cream = 7 dl).
+  Ingredients marked on the ingredients page as not bought (such as water) are left out;
+  for a row with alternatives the row's first ingredient decides. Home Assistant can read
+  it too.
 - **Languages**: English and Finnish. The first visit follows the browser's language, and
   the choice can be changed from the navbar.
 - **Light and dark theme**: choose light, dark or automatic (follows the operating system)
