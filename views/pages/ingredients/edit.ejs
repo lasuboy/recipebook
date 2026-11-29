@@ -1,0 +1,103 @@
+<%
+  const invalid = (field) => errors[field] ? ' is-invalid' : '';
+  const used = ingredient.recipes.length > 0;
+  // Recipes where this is the only ingredient would be left with none if it is removed.
+  const emptied = ingredient.recipes.filter((r) => r.ingredient_count === r.uses);
+%>
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/ingredients"><%= t('ingredients.title') %></a></li>
+    <li class="breadcrumb-item active text-break" aria-current="page"><%= ingredient.name %></li>
+  </ol>
+</nav>
+<h1 class="h3 mb-3 text-break"><%= ingredient.name %></h1>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card mb-4">
+      <div class="card-header"><h2 class="h5 mb-0"><i class="bi bi-pencil me-1" aria-hidden="true"></i><%= t('ingredients.renameTitle') %></h2></div>
+      <div class="card-body">
+        <% if (mergeTarget) { %>
+          <div class="alert alert-warning" role="alert">
+            <p class="mb-2"><%= t('ingredients.mergeQuestion', { name: mergeTarget.name }) %></p>
+            <form method="post" action="/ingredients/<%= ingredient.id %>" class="d-flex flex-wrap gap-2">
+              <input type="hidden" name="name" value="<%= form.name %>" />
+              <input type="hidden" name="merge" value="1" />
+              <button class="btn btn-warning" type="submit"><i class="bi bi-intersect me-1" aria-hidden="true"></i><%= t('ingredients.merge', { name: mergeTarget.name }) %></button>
+              <a class="btn btn-outline-secondary" href="/ingredients/<%= ingredient.id %>"><%= t('common.cancel') %></a>
+            </form>
+          </div>
+        <% } %>
+        <form method="post" action="/ingredients/<%= ingredient.id %>" novalidate>
+          <label class="form-label" for="name"><%= t('recipe.name') %></label>
+          <div class="input-group has-validation">
+            <input class="form-control<%= invalid('name') %>" id="name" name="name" value="<%= form.name %>"
+              maxlength="200" required aria-describedby="nameHelp" />
+            <button class="btn btn-primary" type="submit"><%= t('common.save') %></button>
+            <% if (errors.name) { %><div class="invalid-feedback"><%= t(errors.name) %></div><% } %>
+          </div>
+          <div id="nameHelp" class="form-text"><%= t('ingredients.renameHelp') %></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="card border-danger-subtle">
+      <div class="card-header"><h2 class="h5 mb-0"><i class="bi bi-trash me-1" aria-hidden="true"></i><%= t('ingredients.deleteTitle') %></h2></div>
+      <div class="card-body">
+        <form method="post" action="/ingredients/<%= ingredient.id %>/delete" novalidate
+          data-confirm="<%= t('ingredients.deleteConfirm', { name: ingredient.name }) %>">
+          <% if (used) { %>
+            <p><%= t('ingredients.deleteUsed', { count: ingredient.recipes.length }) %></p>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="action" id="actionReplace" value="replace"
+                <%= form.action !== 'remove' ? 'checked' : '' %> />
+              <label class="form-check-label" for="actionReplace"><%= t('ingredients.actionReplace') %></label>
+            </div>
+            <div class="ms-4 mb-3">
+              <label class="visually-hidden" for="replacement"><%= t('ingredients.replacement') %></label>
+              <input class="form-control<%= invalid('replacement') %>" id="replacement" name="replacement"
+                value="<%= form.replacement %>" list="ingredientOptions" maxlength="200"
+                placeholder="<%= t('ingredients.replacementPlaceholder') %>" aria-describedby="replacementHelp" />
+              <% if (errors.replacement) { %><div class="invalid-feedback"><%= t(errors.replacement) %></div><% } %>
+              <div id="replacementHelp" class="form-text"><%= t('ingredients.replacementHelp') %></div>
+              <datalist id="ingredientOptions">
+                <% for (const name of otherNames) { %><option value="<%= name %>"></option><% } %>
+              </datalist>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="radio" name="action" id="actionRemove" value="remove"
+                <%= form.action === 'remove' ? 'checked' : '' %> />
+              <label class="form-check-label" for="actionRemove"><%= t('ingredients.actionRemove') %></label>
+              <% if (emptied.length) { %>
+                <div class="form-text text-warning-emphasis">
+                  <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i><%= t('ingredients.emptiedWarning', { count: emptied.length }) %>
+                </div>
+              <% } %>
+            </div>
+          <% } else { %>
+            <p><%= t('ingredients.deleteUnused') %></p>
+          <% } %>
+          <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash me-1" aria-hidden="true"></i><%= t('common.delete') %></button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <aside class="col-lg-5">
+    <section class="card">
+      <div class="card-header"><h2 class="h5 mb-0"><%= t('ingredients.usedInTitle') %></h2></div>
+      <% if (used) { %>
+        <ul class="list-group list-group-flush">
+          <% for (const recipe of ingredient.recipes) { %>
+            <li class="list-group-item">
+              <a href="/recipes/<%= recipe.id %>"><%= recipe.name %></a>
+              <% if (recipe.uses > 1) { %><span class="text-body-secondary small">(<%= t('ingredients.times', { count: recipe.uses }) %>)</span><% } %>
+            </li>
+          <% } %>
+        </ul>
+      <% } else { %>
+        <div class="card-body text-body-secondary"><%= t('ingredients.notUsed') %></div>
+      <% } %>
+    </section>
+  </aside>
+</div>

@@ -1,0 +1,33 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0"><%= t('ingredients.title') %></h1>
+  <a class="btn btn-outline-secondary" href="/recipes"><i class="bi bi-book me-1" aria-hidden="true"></i><%= t('nav.recipes') %></a>
+</div>
+<p class="text-body-secondary"><%= t('ingredients.intro') %></p>
+
+<form class="mb-4" action="/ingredients" method="get" role="search">
+  <div class="input-group">
+    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+    <input class="form-control" type="search" name="q" value="<%= q %>"
+      placeholder="<%= t('ingredients.searchPlaceholder') %>" aria-label="<%= t('nav.search') %>" />
+    <button class="btn btn-outline-secondary" type="submit"><%= t('nav.search') %></button>
+  </div>
+</form>
+
+<% if (items.length === 0) { %>
+  <div class="text-center border rounded p-5 text-body-secondary">
+    <%= q ? t('ingredients.noResults', { q }) : t('ingredients.none') %>
+  </div>
+<% } else { %>
+  <p class="small text-body-secondary"><%= t('ingredients.count', { count: items.length }) %></p>
+  <div class="list-group">
+    <% for (const item of items) { %>
+      <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2"
+        href="/ingredients/<%= item.id %>">
+        <span class="min-w-0 text-break"><%= item.name %></span>
+        <span class="badge rounded-pill <%= item.recipe_count ? 'text-bg-secondary' : 'text-bg-warning' %>">
+          <%= t('ingredients.usedIn', { count: item.recipe_count }) %>
+        </span>
+      </a>
+    <% } %>
+  </div>
+<% } %>

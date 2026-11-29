@@ -210,5 +210,51 @@
         "noIngredients": "The planned dishes have no ingredients listed.",
         "asNeeded": "as needed",
         "notIncluded": "Not included (no recipe): {names}"
+    },
+    "ingredients": {
+        "title": "Ingredients",
+        "intro": "Rename ingredients, merge duplicates or replace an ingredient in every recipe that uses it.",
+        "searchPlaceholder": "Search ingredients",
+        "none": "No ingredients yet. They are added with recipes.",
+        "noResults": "No ingredients match \"{q}\".",
+        "count": {
+            "one": "{count} ingredient",
+            "other": "{count} ingredients"
+        },
+        "usedIn": {
+            "one": "{count} recipe",
+            "other": "{count} recipes"
+        },
+        "usedInTitle": "Used in",
+        "notUsed": "No recipe uses this ingredient.",
+        "times": "{count} times",
+        "manage": "Manage ingredients",
+        "renameTitle": "Rename",
+        "renameHelp": "The new name is used in every recipe. If another ingredient already has the name, you can merge the two.",
+        "mergeQuestion": "An ingredient named \"{name}\" already exists. Merge them? Every recipe will then use \"{name}\".",
+        "merge": "Merge into \"{name}\"",
+        "deleteTitle": "Delete",
+        "deleteUsed": {
+            "one": "This ingredient is used in {count} recipe. What should happen to it there?",
+            "other": "This ingredient is used in {count} recipes. What should happen to it there?"
+        },
+        "deleteUnused": "No recipe uses this ingredient, so it can simply be deleted.",
+        "actionReplace": "Replace it with another ingredient",
+        "actionRemove": "Remove it from the recipes",
+        "replacement": "Replacement",
+        "replacementPlaceholder": "e.g. cream",
+        "replacementHelp": "Choose an existing ingredient or type a new name. Amounts, units and notes stay as they are.",
+        "emptiedWarning": {
+            "one": "{count} recipe would be left without ingredients.",
+            "other": "{count} recipes would be left without ingredients."
+        },
+        "deleteConfirm": "Delete the ingredient \"{name}\"?",
+        "renamed": "Ingredient renamed.",
+        "merged": "Ingredients merged.",
+        "replaced": "Ingredient replaced in the recipes.",
+        "deleted": "Ingredient deleted.",
+        "errors": {
+            "same": "Choose a different ingredient than the one being deleted."
+        }
     }
 }

@@ -29,6 +29,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 // Messages that may be shown via ?msg= after a redirect.
 const FLASH_MESSAGES = new Set([
     'recipe.created', 'recipe.updated', 'recipe.deleted', 'menu.added', 'menu.removed',
+    'ingredients.renamed', 'ingredients.merged', 'ingredients.replaced', 'ingredients.deleted',
 ]);
 
 //-- View engine + layouts ------------------------------------------------------------------------
@@ -67,6 +68,7 @@ app.use((req, res, next) => {
 //-- Routes ---------------------------------------------------------------------------------------
 app.use('/api', require('./routes/api'));
 app.use('/recipes', require('./routes/recipes'));
+app.use('/ingredients', require('./routes/ingredients'));
 app.use('/menu', require('./routes/menu'));
 app.use('/planner', require('./routes/planner'));
 

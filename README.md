@@ -5,6 +5,11 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
 
 - **Recipes**: add, edit and delete recipes with ingredients, amounts, preparation time,
   portions and instructions. Ingredient names autocomplete from earlier recipes.
+- **Ingredients**: a page (linked from the recipe list and the footer) for renaming
+  ingredients in every recipe at once. Renaming to a name that already exists offers to
+  merge the two (e.g. "kermaa" into "Kerma"). Deleting an ingredient that recipes use asks
+  whether to replace it with another ingredient, keeping amounts, units and notes, or to
+  remove it from those recipes.
 - **Import from a link**: paste the address of a recipe page and the new-recipe form is
   filled in for you to check before saving. See [Importing recipes](#importing-recipes).
 - **Search**: find recipes by name, description or ingredient. Every word must match, and
@@ -337,8 +342,8 @@ warnings from Bootstrap's own files; they are harmless.
 ```text
 app.js              Express setup, middleware and the front page
 db.js               Database connection and schema migrations
-models/             Database queries and logic (recipes, menu, planner, shopping list)
-routes/             Web pages (recipes, menu, planner) and the JSON API (api.js)
+models/             Database queries and logic (recipes, ingredients, menu, planner, shopping list)
+routes/             Web pages (recipes, ingredients, menu, planner) and the JSON API (api.js)
 lib/i18n.js         Language selection, translations and number/date formatting
 lib/dates.js        Date helpers working in local time
 lib/import/         Recipe import: safe page download, schema.org extraction, ingredient parsing

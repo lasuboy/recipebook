@@ -210,5 +210,51 @@
         "noIngredients": "Suunnitelluissa ruoissa ei ole raaka-aineita.",
         "asNeeded": "tarpeen mukaan",
         "notIncluded": "Ei mukana (ei reseptiä): {names}"
+    },
+    "ingredients": {
+        "title": "Raaka-aineet",
+        "intro": "Nimeä raaka-aineita uudelleen, yhdistä kaksoiskappaleet tai vaihda raaka-aine toiseen kaikissa resepteissä.",
+        "searchPlaceholder": "Hae raaka-aineita",
+        "none": "Raaka-aineita ei ole vielä. Ne lisätään reseptien mukana.",
+        "noResults": "Hakua \"{q}\" vastaavia raaka-aineita ei löytynyt.",
+        "count": {
+            "one": "{count} raaka-aine",
+            "other": "{count} raaka-ainetta"
+        },
+        "usedIn": {
+            "one": "{count} resepti",
+            "other": "{count} reseptiä"
+        },
+        "usedInTitle": "Käytössä resepteissä",
+        "notUsed": "Mikään resepti ei käytä tätä raaka-ainetta.",
+        "times": "{count} kertaa",
+        "manage": "Muokkaa raaka-aineita",
+        "renameTitle": "Nimeä uudelleen",
+        "renameHelp": "Uusi nimi näkyy kaikissa resepteissä. Jos samanniminen raaka-aine on jo olemassa, voit yhdistää ne.",
+        "mergeQuestion": "Raaka-aine \"{name}\" on jo olemassa. Yhdistetäänkö ne? Kaikki reseptit käyttävät silloin raaka-ainetta \"{name}\".",
+        "merge": "Yhdistä raaka-aineeseen \"{name}\"",
+        "deleteTitle": "Poista",
+        "deleteUsed": {
+            "one": "Raaka-aine on käytössä {count} reseptissä. Mitä sille tehdään siellä?",
+            "other": "Raaka-aine on käytössä {count} reseptissä. Mitä sille tehdään niissä?"
+        },
+        "deleteUnused": "Mikään resepti ei käytä tätä raaka-ainetta, joten sen voi poistaa suoraan.",
+        "actionReplace": "Korvaa toisella raaka-aineella",
+        "actionRemove": "Poista se resepteistä",
+        "replacement": "Korvaava raaka-aine",
+        "replacementPlaceholder": "esim. kerma",
+        "replacementHelp": "Valitse olemassa oleva raaka-aine tai kirjoita uusi nimi. Määrät, yksiköt ja lisätiedot säilyvät.",
+        "emptiedWarning": {
+            "one": "{count} resepti jäisi ilman raaka-aineita.",
+            "other": "{count} reseptiä jäisi ilman raaka-aineita."
+        },
+        "deleteConfirm": "Poistetaanko raaka-aine \"{name}\"?",
+        "renamed": "Raaka-aine nimettiin uudelleen.",
+        "merged": "Raaka-aineet yhdistettiin.",
+        "replaced": "Raaka-aine korvattiin resepteissä.",
+        "deleted": "Raaka-aine poistettiin.",
+        "errors": {
+            "same": "Valitse eri raaka-aine kuin poistettava."
+        }
     }
 }
