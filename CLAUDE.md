@@ -9,6 +9,11 @@ configuration and deployment.
 - **Update README.md before every commit.** Before creating any commit, check whether the
   change affects anything README.md documents (features, configuration, API, scripts,
   project structure, deployment) and update it in the same commit.
+- **Semantic versioning** (from 1.0.0 on): `version` in `package.json` is
+  MAJOR.MINOR.PATCH. Bump MAJOR for incompatible changes (e.g. removing or renaming JSON
+  API fields or settings, or anything that needs manual steps when upgrading), MINOR for
+  new features and new database migrations, PATCH for fixes only. Keep
+  `package-lock.json` in sync. Release tags are `v<version>` (annotated).
 
 ## Commands
 
@@ -17,7 +22,8 @@ configuration and deployment.
 - `npm test`: run tests with `node:test` against an in-memory database
 - `npm run build:css`: compile `scss/style.scss` to `public/css/style.css`; commit both
 - `npm run build`: standalone executables with `@yao-pkg/pkg` into
-  `dist/<platform>/recipebook-v<version>` (`node build.js linux|win|macos [--arch=arm64] [--node=22]`)
+  `dist/<platform>/recipebook-v<version>` (`node build.js linux|win|macos [--arch=arm64] [--node=22]`),
+  plus release-named copies in `dist/release/`
 
 ## Conventions
 
@@ -46,5 +52,11 @@ configuration and deployment.
   executable. Modules loaded by name at runtime must be required explicitly (as `ejs` is in
   `app.js`). `buildConfig()` in `build.js` bundles only the target's better-sqlite3
   prebuild; a new native addon needs the same treatment there.
+- **In-app update** (`lib/update.js`, `routes/update.js`): a new executable is verified by
+  running it with `--version`, which `app.js` handles before loading settings or the
+  database; keep that first and keep the output `<name> <version>`. Release file names
+  come from `lib/release.js` (used by `build.js` too); do not change them, or older
+  versions cannot find their update. Update POSTs are rejected when they come from another
+  site (`sameOrigin()`); keep that check for anything that installs or runs files.
 - **No login**: the app runs in a home network. Pages must keep working without
   JavaScript where practical; `public/scripts/app.js` only enhances them.

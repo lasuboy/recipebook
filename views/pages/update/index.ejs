@@ -1,0 +1,81 @@
+<%
+  const canInstall = !reason;
+  const NOTES_MAX = 5000;
+%>
+<h1 class="h3 mb-3"><i class="bi bi-arrow-up-circle me-1" aria-hidden="true"></i><%= t('update.title') %></h1>
+
+<% if (error) { %>
+  <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i><%= error %></div>
+<% } %>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card mb-4">
+      <div class="card-body">
+        <p class="mb-1"><%= t('update.currentVersion') %>: <strong>v<%= current %></strong></p>
+        <p class="mb-0 small text-body-secondary"><%= t('update.platform') %>: <%= platform %></p>
+        <% if (reason) { %>
+          <div class="alert alert-info mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i><%= t(reason) %></div>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="card mb-4">
+      <div class="card-header"><h2 class="h5 mb-0"><i class="bi bi-github me-1" aria-hidden="true"></i><%= t('update.githubTitle') %></h2></div>
+      <div class="card-body">
+        <% if (repo) { %>
+          <p class="small text-body-secondary"><%= t('update.githubHelp', { repo }) %></p>
+        <% } %>
+        <% if (release) { %>
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+              <strong class="text-break"><%= release.name %></strong>
+              <span class="text-body-secondary small">
+                v<%= release.version %><% if (release.publishedAt) { %> · <%= formatDate(release.publishedAt.slice(0, 10), { day: 'numeric', month: 'numeric', year: 'numeric' }) %><% } %>
+              </span>
+            </div>
+            <% if (release.notes) { %>
+              <div class="small text-break mb-2" style="white-space: pre-wrap; max-height: 20rem; overflow-y: auto;"><%= release.notes.length > NOTES_MAX ? release.notes.slice(0, NOTES_MAX) + '…' : release.notes %></div>
+            <% } %>
+            <% if (release.url) { %>
+              <a class="small" href="<%= release.url %>" target="_blank" rel="noopener noreferrer"><%= t('update.releasePage') %></a>
+            <% } %>
+          </div>
+          <% if (!newer) { %>
+            <p class="text-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i><%= t('update.upToDate') %></p>
+          <% } else if (!release.asset) { %>
+            <p class="text-warning-emphasis"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i><%= t('update.errors.noAsset', { platform }) %></p>
+          <% } else if (canInstall) { %>
+            <form method="post" action="/update/github" class="mb-3"
+              data-confirm="<%= t('update.installConfirm', { version: release.version }) %>">
+              <input type="hidden" name="version" value="<%= release.version %>" />
+              <button class="btn btn-primary" type="submit"><i class="bi bi-download me-1" aria-hidden="true"></i><%= t('update.install', { version: release.version }) %></button>
+              <div class="form-text"><%= t('update.installHelp') %></div>
+            </form>
+          <% } %>
+        <% } %>
+        <form method="get" action="/update">
+          <input type="hidden" name="check" value="1" />
+          <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i><%= t('update.check') %></button>
+        </form>
+      </div>
+    </section>
+
+    <% if (canInstall) { %>
+      <section class="card">
+        <div class="card-header"><h2 class="h5 mb-0"><i class="bi bi-upload me-1" aria-hidden="true"></i><%= t('update.uploadTitle') %></h2></div>
+        <div class="card-body">
+          <p class="small text-body-secondary"><%= t('update.uploadHelp', { file: exampleFile }) %></p>
+          <form method="post" action="/update/upload" enctype="multipart/form-data"
+            data-confirm="<%= t('update.uploadConfirm') %>">
+            <label class="form-label visually-hidden" for="file"><%= t('update.file') %></label>
+            <input class="form-control mb-2" type="file" id="file" name="file" required
+              <%- platform.startsWith('win-') ? 'accept=".exe"' : '' %> />
+            <button class="btn btn-primary" type="submit"><i class="bi bi-upload me-1" aria-hidden="true"></i><%= t('update.upload') %></button>
+            <div class="form-text"><%= t('update.installHelp') %></div>
+          </form>
+        </div>
+      </section>
+    <% } %>
+  </div>
+</div>

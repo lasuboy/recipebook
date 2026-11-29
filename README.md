@@ -39,9 +39,14 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
   from the navbar. The choice is remembered per browser.
 - **Home Assistant**: a read-only JSON API, for example for showing today's dinner on a
   dashboard or copying the shopping list to a Home Assistant to-do list.
+- **Updates from the app**: the standalone executable can update itself from the latest
+  GitHub release, or from an uploaded file on servers without internet access. See
+  [Updating the executable](#updating-the-executable).
 
 There is no login. The app is meant to run inside a trusted home network, and anyone who
-can reach it can add, edit and delete recipes. Do not expose it to the internet.
+can reach it can add, edit and delete recipes, and install a new version of the
+standalone executable (set `DISABLE_UPDATES=1` to prevent that). Do not expose it to the
+internet.
 
 ## Requirements
 
@@ -80,6 +85,11 @@ environment (for example by systemd or Docker) take precedence over the file.
 | `BASE_URL` | taken from the request | Base address used for links in API responses, e.g. `http://recipes.home:8080`. |
 | `TRUST_PROXY` | not set | Set to `1` when the app runs behind a reverse proxy, so links use the proxy's address. |
 | `IMPORT_ALLOW_PRIVATE` | not set | Set to `1` to allow importing recipes from addresses inside your own network (see [Importing recipes](#importing-recipes)). |
+| `UPDATE_REPO` | `lasuboy/recipebook` | GitHub repository (`owner/name`) whose releases the update page checks. |
+| `GITHUB_TOKEN` | not set | Token for reading releases of a private repository. Not needed for a public one, except to avoid GitHub's rate limit. |
+| `UPDATE_RESTART` | `auto` | How the app restarts after an update: `exit` leaves it to a service manager, `spawn` starts the new executable itself. `auto` uses `exit` under systemd and `spawn` otherwise. |
+| `DISABLE_UPDATES` | not set | Set to `1` to turn off updating from the app. |
+| `UPDATE_API_URL` | `https://api.github.com` | GitHub API address, e.g. for GitHub Enterprise or testing. |
 
 ## Week planner
 
@@ -195,7 +205,8 @@ sudo systemctl restart recipebook
 
 Database changes are applied automatically when the app starts, and existing data is kept.
 The footer shows the running version (from `version` in `package.json`), so you can check
-that the update took effect.
+that the update took effect. Running from source, the app cannot update itself; that is
+only for the [standalone executable](#updating-the-executable).
 
 ### Standalone executable
 
@@ -211,26 +222,65 @@ node build.js win --node=22            # another Node.js major version (default:
 
 The output goes to `dist/<platform>/recipebook-v<version>` (`.exe` on Windows; non-x64
 builds go to `dist/<platform>-<arch>/`), with `settings/settings.env` copied next to it.
+The same files are also copied to `dist/release/` with the platform in the name (for
+example `recipebook-v1.0.0-linux-x64` and `recipebook-v1.0.0-win-x64.exe`); those are the
+files to attach to a GitHub release.
 The views, translations, stylesheet, Bootstrap files and the SQLite library for the target
 platform are inside the executable. The first build for each target downloads the Node.js
 base binary, so it needs an internet connection.
 
 The executable reads `settings/settings.env` and, unless `DB_PATH` is set, keeps `app.db`
-in the folder the executable is in, so that folder must be writable. On Linux, copy the
-folder to the server, make the file executable and point the systemd service at it:
+in the folder the executable is in, so that folder must be writable (updating from the app
+writes there too). On Linux, copy the file to the server under a name without the version,
+so the service keeps working after updates, and point the systemd service at it:
+
+```sh
+sudo install -o recipebook -m 755 recipebook-v1.0.0 /opt/recipebook/recipebook
+sudo chown recipebook /opt/recipebook
+```
 
 ```ini
 WorkingDirectory=/opt/recipebook
-ExecStart=/opt/recipebook/recipebook-v0.2.0
+ExecStart=/opt/recipebook/recipebook
 Environment=DB_PATH=/var/lib/recipebook/app.db
-```
-
-```sh
-chmod +x /opt/recipebook/recipebook-v0.2.0
+Restart=on-failure
 ```
 
 The Linux build targets glibc-based distributions (Debian, Ubuntu, Raspberry Pi OS), not
 Alpine.
+
+### Updating the executable
+
+Open the update page by clicking the version number in the footer (`/update`).
+
+- **From GitHub**: **Check for updates** looks up the latest release of `UPDATE_REPO`.
+  Nothing is downloaded until you press **Install**. Drafts and pre-releases are skipped.
+  While the repository is private, set `GITHUB_TOKEN` to a fine-grained token with
+  read-only access to the repository's contents.
+- **Upload a file**: for servers without internet access, download the file for the
+  server's platform (shown on the page, e.g. `recipebook-v1.0.0-linux-x64`) on another
+  device and upload it.
+
+Either way, the new file is first run with `--version` to check that it is this app, runs
+on this system and is not older than the running version (an older version might not
+understand the database). It then replaces the running executable under the same name, the
+previous one is kept next to it as `<name>.old`, and the app restarts:
+
+- Under systemd the app exits with status 75 and `Restart=on-failure` (or `always`)
+  starts the new version.
+- Otherwise the app starts the new executable itself; on Windows it opens in a new console
+  window. If a service manager other than systemd runs the app, set `UPDATE_RESTART=exit`.
+
+To go back, stop the app and rename `<name>.old` to `<name>`. Only do that if the newer
+version did not change the database.
+
+To publish a release, build the executables, create a release on GitHub with a tag such as
+`v1.0.0` and attach the files from `dist/release/`. The update page finds the file for each
+platform by the end of its name (`-linux-x64`, `-win-x64.exe`, ...).
+
+Update requests from other websites are refused, so a page opened in a browser on the home
+network cannot install anything. Anyone who can open the app can, though; set
+`DISABLE_UPDATES=1` if that is a concern.
 
 ### Backups
 
@@ -401,10 +451,13 @@ app.js              Express setup, middleware and the front page
 db.js               Database connection and schema migrations
 build.js            Builds standalone executables into dist/
 models/             Database queries and logic (recipes, ingredients, menu, planner, shopping list)
-routes/             Web pages (recipes, ingredients, menu, planner) and the JSON API (api.js)
+routes/             Web pages (recipes, ingredients, menu, planner, update) and the JSON API (api.js)
 lib/i18n.js         Language selection, translations and number/date formatting
 lib/dates.js        Date helpers working in local time
 lib/paths.js        Where settings and the database live (next to the executable when built)
+lib/update.js       Updating the executable from GitHub or an uploaded file
+lib/version.js      Semantic version parsing and comparison
+lib/release.js      Release file names per platform (shared by build.js and the updater)
 lib/import/         Recipe import: safe page download, schema.org extraction, ingredient parsing
 locales/            Translations, one JSON file per language
 views/              EJS templates (layout, pages, partials)

@@ -1,10 +1,20 @@
+//-- Version check --------------------------------------------------------------------------------
+// "recipebook --version" prints the version and exits before the settings or the database
+// are touched. The in-app update runs a new executable this way to check it before
+// installing it, so this must stay first.
+if (process.argv.includes('--version')) {
+    const { name, version } = require('./package.json');
+    console.log(`${name} ${version}`);
+    process.exit(0);
+}
+
 //-- Module imports -------------------------------------------------------------------------------
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const expressLayouts = require('express-ejs-layouts');
 const ejs = require('ejs');
-const { DATA_DIR } = require('./lib/paths');
+const { DATA_DIR, IS_PACKAGED } = require('./lib/paths');
 
 //-- Settings -------------------------------------------------------------------------------------
 // Values already set in the environment (e.g. by systemd or Docker) take precedence over the file.
@@ -23,6 +33,7 @@ const recipes = require('./models/recipes');
 const menu = require('./models/menu');
 const shopping = require('./models/shopping');
 const dates = require('./lib/dates');
+const update = require('./lib/update');
 
 //-- Constant values ------------------------------------------------------------------------------
 const PORT = Number(process.env.PORT) || 3000;
@@ -65,6 +76,8 @@ app.use((req, res, next) => {
     res.locals.currentPath = req.path;
     res.locals.searchQuery = '';
     res.locals.title = null;
+    // { seconds, url } adds a meta refresh to the page (used while the app restarts).
+    res.locals.refresh = null;
     res.locals.addDays = dates.addDays;
     const msg = String(req.query.msg ?? '');
     res.locals.flash = FLASH_MESSAGES.has(msg) ? req.t(msg) : null;
@@ -77,6 +90,7 @@ app.use('/recipes', require('./routes/recipes'));
 app.use('/ingredients', require('./routes/ingredients'));
 app.use('/menu', require('./routes/menu'));
 app.use('/planner', require('./routes/planner'));
+app.use('/update', require('./routes/update'));
 
 app.get('/', (req, res) => {
     const [today] = menu.days(dates.today(), 1);
@@ -132,6 +146,17 @@ app.use((err, req, res, next) => {
 });
 
 //-- Begin express app ----------------------------------------------------------------------------
-app.listen(PORT, HOST, () => {
-    console.log(`Server running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+// A file left behind by an interrupted update.
+if (IS_PACKAGED) update.cleanup();
+
+// After an in-app update the new process may start before the old one has released the
+// port, so a busy port is retried for a while before giving up.
+const LISTEN_RETRIES = 20;
+const server = app.listen(PORT, HOST, () => {
+    console.log(`Server running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT} (v${app.locals.appVersion})`);
+});
+let listenAttempts = 0;
+server.on('error', (err) => {
+    if (err.code !== 'EADDRINUSE' || ++listenAttempts > LISTEN_RETRIES) throw err;
+    setTimeout(() => server.listen(PORT, HOST), 500);
 });

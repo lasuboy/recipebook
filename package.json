@@ -1,6 +1,6 @@
 {
   "name": "recipebook",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "A recipe book and weekly menu planner with a web UI and a JSON API for Home Assistant.",
   "main": "app.js",
   "scripts": {
@@ -30,6 +30,7 @@
     "better-sqlite3": "^13.2.0",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.1",
+    "busboy": "^1.6.0",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
     "express-ejs-layouts": "^2.5.1",

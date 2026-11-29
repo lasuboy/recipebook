@@ -1,0 +1,6 @@
+<div class="text-center py-5">
+  <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+  <h1 class="h3"><%= t('update.installed', { version }) %></h1>
+  <p class="text-body-secondary"><%= t('update.restarting', { seconds: refresh.seconds }) %></p>
+  <a class="btn btn-outline-secondary" href="<%= refresh.url %>"><%= t('update.reload') %></a>
+</div>

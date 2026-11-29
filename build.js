@@ -8,6 +8,8 @@
 //
 // Output: dist/<platform>/recipebook-v<version> (".exe" on Windows), with
 // settings/settings.env copied next to it. Non-x64 builds go to dist/<platform>-<arch>.
+// A copy named for a GitHub release (e.g. recipebook-v1.0.0-linux-x64) goes to
+// dist/release/; the in-app update looks for files named like that.
 // Files bundled into the executable are listed under "pkg" in package.json; the native
 // SQLite binary for the target is added per build (see buildConfig).
 
@@ -15,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { exec } = require('@yao-pkg/pkg');
 const packageJson = require('./package.json');
+const { assetName } = require('./lib/release');
 
 const { name, version } = packageJson;
 
@@ -107,6 +110,10 @@ async function buildPlatform(platform, { arch, node }) {
         fs.mkdirSync(settingsDir, { recursive: true });
         fs.copyFileSync(settingsSource, path.join(settingsDir, 'settings.env'));
     }
+
+    const releaseDir = path.join(__dirname, 'dist', 'release');
+    fs.mkdirSync(releaseDir, { recursive: true });
+    fs.copyFileSync(output, path.join(releaseDir, assetName(name, version, platform, arch)));
     return output;
 }
 
@@ -118,6 +125,7 @@ async function main() {
     }
     console.log('\nBuilt:');
     for (const file of built) console.log(`  ${path.relative(__dirname, file)}`);
+    console.log(`Files for a GitHub release: ${path.join('dist', 'release')}`);
 }
 
 main().catch((err) => {

@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <% if (refresh) { %><meta http-equiv="refresh" content="<%= refresh.seconds %>;url=<%= refresh.url %>" /><% } %>
     <title><%= title ? title + ' · ' : '' %><%= t('app.title') %></title>
     <script>
       // Runs before the page is drawn so a dark-theme user never sees a white flash.
