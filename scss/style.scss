@@ -1,0 +1,14 @@
+// 1. Import Bootstrap functions first
+@import "../node_modules/bootstrap/scss/_functions.scss";
+
+// 2. Override default variables BEFORE bootstrap imports
+$primary: #4b9ce2;
+$body-bg: #f8f9fa;
+
+// 3. Import the rest of Bootstrap
+@import "../node_modules/bootstrap/scss/bootstrap.scss";
+
+// 4. Add your own styles
+body {
+  font-family: system-ui, sans-serif;
+}

@@ -1,0 +1,40 @@
+{
+  "name": "recipebook",
+  "version": "0.1.0",
+  "description": "A web gui for a recipebook database using postgresql.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon server.js",
+    "test:sass": "sass scss/style.scss public/css/style.css",
+    "build:css": "sass --load-path=node_modules scss/style.scss public/css/style.css --style=compressed",
+    "watch:css": "sass --load-path=node_modules --watch scss/style.scss public/css/style.css"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lasuboy/recipebook.git"
+  },
+  "keywords": [
+    "recipe",
+    "book",
+    "recipebook"
+  ],
+  "author": "Lauri Saarikallio",
+  "license": "GPL-3.0",
+  "bugs": {
+    "url": "https://github.com/lasuboy/recipebook/issues"
+  },
+  "homepage": "https://github.com/lasuboy/recipebook#readme",
+  "dependencies": {
+    "better-sqlite3": "^12.9.0",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-ejs-layouts": "^2.5.1",
+    "sass": "^1.99.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
