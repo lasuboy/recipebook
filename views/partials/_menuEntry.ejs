@@ -1,0 +1,38 @@
+<%#
+  Locals: entry (from models/menu days()), removable (bool), returnTo (path to come back to after removing)
+%>
+<div class="menu-entry d-flex align-items-start gap-2<%= entry.is_leftover ? ' is-leftover' : '' %>">
+  <div class="flex-grow-1 min-w-0">
+    <div class="small text-body-secondary">
+      <%= t('meals.' + entry.meal) %>
+      <% if (entry.is_leftover) { %>
+        <span class="badge text-bg-secondary ms-1"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i><%= t('menu.leftoverBadge') %></span>
+      <% } %>
+    </div>
+    <div class="fw-medium text-break">
+      <% if (entry.recipe_id) { %>
+        <a class="link-body-emphasis" href="/recipes/<%= entry.recipe_id %>"><%= entry.name %></a>
+      <% } else { %>
+        <%= entry.name %>
+      <% } %>
+    </div>
+    <% if (entry.is_leftover) { %>
+      <div class="small text-body-secondary"><%= t('menu.leftoverFrom', { day: formatDate(entry.cooked_on, { weekday: 'short', day: 'numeric', month: 'numeric' }) }) %></div>
+    <% } else if (entry.leftover_days > 0) { %>
+      <div class="small text-body-secondary">
+        <i class="bi bi-box-seam me-1" aria-hidden="true"></i><%= t('menu.lastsUntil', { day: formatDate(addDays(entry.date, entry.leftover_days), { weekday: 'short', day: 'numeric', month: 'numeric' }) }) %>
+      </div>
+    <% } %>
+    <% if (entry.note && !entry.is_leftover) { %>
+      <div class="small fst-italic text-body-secondary text-break"><%= entry.note %></div>
+    <% } %>
+  </div>
+  <% if (removable && !entry.is_leftover) { %>
+    <form method="post" action="/menu/<%= entry.id %>/delete" data-confirm="<%= t('menu.removeConfirm', { name: entry.name }) %>">
+      <input type="hidden" name="return_to" value="<%= returnTo %>" />
+      <button type="submit" class="btn btn-sm btn-link link-secondary p-0" title="<%= t('common.remove') %>">
+        <i class="bi bi-x-lg" aria-hidden="true"></i><span class="visually-hidden"><%= t('common.remove') %>: <%= entry.name %></span>
+      </button>
+    </form>
+  <% } %>
+</div>

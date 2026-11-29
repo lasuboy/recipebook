@@ -1,0 +1,37 @@
+<%#
+  One editable ingredient row. Locals: item ({ name, quantity, quantity_input, unit, note, error }), index.
+  Field names are renumbered by public/scripts/app.js before submit, so rows can be added,
+  removed and reordered freely.
+%>
+<%
+  const quantityValue = item.quantity_input != null ? item.quantity_input
+    : (item.quantity != null ? formatNumber(item.quantity) : '');
+  const prefix = `ingredients[${index}]`;
+%>
+<div class="ingredient-row row g-2 align-items-start mb-2<%= item.error ? ' has-error' : '' %>" data-ingredient-row>
+  <div class="col-4 col-md-2">
+    <input class="form-control<%= item.error === 'errors.quantity' ? ' is-invalid' : '' %>" name="<%= prefix %>[quantity]" value="<%= quantityValue %>" inputmode="decimal"
+      placeholder="<%= t('recipe.quantity') %>" aria-label="<%= t('recipe.quantity') %>" title="<%= t('recipe.quantityHelp') %>" />
+  </div>
+  <div class="col-8 col-md-2">
+    <input class="form-control" name="<%= prefix %>[unit]" value="<%= item.unit || '' %>" list="unitOptions"
+      placeholder="<%= t('recipe.unit') %>" aria-label="<%= t('recipe.unit') %>" />
+  </div>
+  <div class="col-12 col-md-4">
+    <input class="form-control<%= item.error === 'errors.ingredientName' ? ' is-invalid' : '' %>" name="<%= prefix %>[name]"
+      value="<%= item.name || '' %>" list="ingredientOptions"
+      placeholder="<%= t('recipe.ingredient') %>" aria-label="<%= t('recipe.ingredient') %>" />
+  </div>
+  <div class="col-12 col-md-3">
+    <input class="form-control" name="<%= prefix %>[note]" value="<%= item.note || '' %>"
+      placeholder="<%= t('recipe.notePlaceholder') %>" aria-label="<%= t('recipe.note') %>" />
+  </div>
+  <div class="col-12 col-md-1 d-flex gap-1 justify-content-end">
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-row-action="up" title="<%= t('recipe.moveUp') %>" aria-label="<%= t('recipe.moveUp') %>"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-row-action="down" title="<%= t('recipe.moveDown') %>" aria-label="<%= t('recipe.moveDown') %>"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-sm btn-outline-danger" data-row-action="remove" title="<%= t('common.remove') %>" aria-label="<%= t('common.remove') %>"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  <% if (item.error) { %>
+    <div class="col-12"><div class="small text-danger"><%= t(item.error) %></div></div>
+  <% } %>
+</div>

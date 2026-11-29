@@ -1,0 +1,19 @@
+<div class="card h-100 recipe-card">
+  <div class="card-body">
+    <h2 class="h5 card-title mb-2">
+      <a class="stretched-link link-body-emphasis text-decoration-none" href="/recipes/<%= recipe.id %>"><%= recipe.name %></a>
+    </h2>
+    <% if (recipe.description) { %>
+      <p class="card-text text-body-secondary text-truncate-3 mb-0"><%= recipe.description %></p>
+    <% } %>
+  </div>
+  <div class="card-footer bg-transparent border-0 pt-0 d-flex flex-wrap gap-3 small text-body-secondary">
+    <% if (recipe.preptime_minutes) { %>
+      <span><i class="bi bi-clock me-1" aria-hidden="true"></i><%= t('common.minutes', { count: recipe.preptime_minutes }) %></span>
+    <% } %>
+    <% if (recipe.portions) { %>
+      <span><i class="bi bi-people me-1" aria-hidden="true"></i><%= t('common.portions', { count: recipe.portions }) %></span>
+    <% } %>
+    <span><i class="bi bi-basket me-1" aria-hidden="true"></i><%= t('recipe.ingredientCount', { count: recipe.ingredient_count }) %></span>
+  </div>
+</div>

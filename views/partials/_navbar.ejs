@@ -1,51 +1,70 @@
-<nav class="navbar navbar-expand-md navbar-dark bg-dark" aria-label="Fourth navbar example">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="#">Expand at md</a>
-        <button
-        class="navbar-toggler"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbarsExample04"
-        aria-controls="navbarsExample04"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-        >
-        <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarsExample04">
-        <ul class="navbar-nav me-auto mb-2 mb-md-0">
-            <li class="nav-item">
-            <a class="nav-link active" aria-current="page" href="#">Home</a>
-            </li>
-            <li class="nav-item"><a class="nav-link" href="#">Link</a></li>
-            <li class="nav-item">
-            <a class="nav-link disabled" aria-disabled="true">Disabled</a>
-            </li>
-            <li class="nav-item dropdown">
-            <a
-                class="nav-link dropdown-toggle"
-                href="#"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                >Dropdown</a
-            >
-            <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#">Action</a></li>
-                <li><a class="dropdown-item" href="#">Another action</a></li>
-                <li>
-                <a class="dropdown-item" href="#">Something else here</a>
-                </li>
-            </ul>
-            </li>
-        </ul>
-        <form role="search">
-            <input
-            class="form-control"
-            type="search"
-            placeholder="Search"
-            aria-label="Search"
-            />
-        </form>
-        </div>
+<%
+  const navItems = [
+    { href: '/recipes', label: t('nav.recipes'), icon: 'book' },
+    { href: '/menu', label: t('nav.menu'), icon: 'calendar-week' },
+    { href: '/recipes/new', label: t('nav.addRecipe'), icon: 'plus-lg' },
+  ];
+  const isActive = (href) => href === '/recipes'
+    ? currentPath === '/recipes' || /^\/recipes\/\d+/.test(currentPath)
+    : currentPath.startsWith(href);
+%>
+<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="/">
+      <i class="bi bi-journal-bookmark-fill text-primary me-1" aria-hidden="true"></i><%= t('app.title') %>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+      aria-controls="mainNav" aria-expanded="false" aria-label="<%= t('nav.toggleNavigation') %>">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <% for (const item of navItems) { %>
+          <li class="nav-item">
+            <a class="nav-link<%= isActive(item.href) ? ' active' : '' %>" href="<%= item.href %>"
+              <%- isActive(item.href) ? 'aria-current="page"' : '' %>>
+              <i class="bi bi-<%= item.icon %> me-1" aria-hidden="true"></i><%= item.label %>
+            </a>
+          </li>
+        <% } %>
+      </ul>
+
+      <form class="d-flex mb-2 mb-lg-0 me-lg-3" role="search" action="/recipes" method="get">
+        <input class="form-control" type="search" name="q" value="<%= searchQuery %>"
+          placeholder="<%= t('nav.searchPlaceholder') %>" aria-label="<%= t('nav.search') %>" />
+      </form>
+
+      <ul class="navbar-nav flex-row gap-2">
+        <li class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            <span class="ms-1"><%= lang.toUpperCase() %></span>
+            <span class="visually-hidden"><%= t('nav.language') %></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <% for (const code of languages) { %>
+              <li>
+                <a class="dropdown-item<%= code === lang ? ' active' : '' %>" href="/lang/<%= code %>" lang="<%= code %>">
+                  <%= t('languages.' + code) %>
+                </a>
+              </li>
+            <% } %>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="<%= t('nav.theme') %>">
+            <i class="bi bi-circle-half" id="themeIcon" aria-hidden="true"></i>
+            <span class="ms-1 d-lg-none"><%= t('nav.theme') %></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><button type="button" class="dropdown-item" data-theme-value="light"><i class="bi bi-sun me-2" aria-hidden="true"></i><%= t('nav.themeLight') %></button></li>
+            <li><button type="button" class="dropdown-item" data-theme-value="dark"><i class="bi bi-moon-stars me-2" aria-hidden="true"></i><%= t('nav.themeDark') %></button></li>
+            <li><button type="button" class="dropdown-item" data-theme-value="auto"><i class="bi bi-circle-half me-2" aria-hidden="true"></i><%= t('nav.themeAuto') %></button></li>
+          </ul>
+        </li>
+      </ul>
     </div>
+  </div>
 </nav>

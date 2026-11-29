@@ -1,50 +1,121 @@
 //-- Module imports -------------------------------------------------------------------------------
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const expressLayouts = require('express-ejs-layouts');
 
+//-- Settings -------------------------------------------------------------------------------------
+// Values already set in the environment (e.g. by systemd or Docker) take precedence over the file.
+const SETTINGS_FILE = path.join(__dirname, 'settings', 'settings.env');
+if (fs.existsSync(SETTINGS_FILE)) {
+    process.loadEnvFile(SETTINGS_FILE);
+}
+
 //-- Internal imports -----------------------------------------------------------------------------
-const db = require('./db');
+// Required after the settings are loaded, because db.js reads DB_PATH.
+// Loading db.js opens the database and applies any pending schema migrations.
+require('./db');
+const i18n = require('./lib/i18n');
+const recipes = require('./models/recipes');
+const menu = require('./models/menu');
+const dates = require('./lib/dates');
 
 //-- Constant values ------------------------------------------------------------------------------
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
+// 0.0.0.0 makes the app reachable from other devices on the home network.
+const HOST = process.env.HOST || '0.0.0.0';
+
+// Messages that may be shown via ?msg= after a redirect.
+const FLASH_MESSAGES = new Set([
+    'recipe.created', 'recipe.updated', 'recipe.deleted', 'menu.added', 'menu.removed',
+]);
 
 //-- View engine + layouts ------------------------------------------------------------------------
 const app = express();
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 app.use(expressLayouts);
-app.set("layout", "layout"); // uses views/layout.ejs by default
-app.use("/js", express.static(path.join(__dirname, "node_modules/bootstrap/dist/js")));
-app.use("/bicons", express.static(path.join(__dirname, "node_modules/bootstrap-icons/icons")));
+app.set('layout', 'layout');
+app.disable('x-powered-by');
+// Set TRUST_PROXY=1 when running behind a reverse proxy (e.g. nginx or Home Assistant ingress),
+// so generated links use the proxy's protocol and host.
+if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
 
-// Static files
-app.use(express.static(path.join(__dirname, "public")));
+//-- Static files ---------------------------------------------------------------------------------
+app.use('/js', express.static(path.join(__dirname, 'node_modules/bootstrap/dist/js')));
+app.use('/bicons', express.static(path.join(__dirname, 'node_modules/bootstrap-icons/icons')));
+app.use('/bicons-font', express.static(path.join(__dirname, 'node_modules/bootstrap-icons/font')));
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Body parsing (if you plan to handle forms / JSON)
+//-- Request handling -----------------------------------------------------------------------------
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-
-//-- Initialize modules ---------------------------------------------------------------------------
-db.init();
+app.use(i18n.middleware);
+app.use((req, res, next) => {
+    res.locals.currentPath = req.path;
+    res.locals.searchQuery = '';
+    res.locals.title = null;
+    res.locals.addDays = dates.addDays;
+    const msg = String(req.query.msg ?? '');
+    res.locals.flash = FLASH_MESSAGES.has(msg) ? req.t(msg) : null;
+    next();
+});
 
 //-- Routes ---------------------------------------------------------------------------------------
-app.get("/", (req, res) => {
-  res.render("pages/index");
+app.use('/api', require('./routes/api'));
+app.use('/recipes', require('./routes/recipes'));
+app.use('/menu', require('./routes/menu'));
+
+app.get('/', (req, res) => {
+    const [today] = menu.days(dates.today(), 1);
+    res.render('pages/index', {
+        today,
+        recent: recipes.search({ limit: 6 }),
+    });
 });
 
-// Example secondary route
-app.get("/about", (req, res) => {
-  res.render("pages/home");
+// Language switch: remembers the choice in a cookie and returns to the previous page.
+app.get('/lang/:code', (req, res) => {
+    if (i18n.SUPPORTED.includes(req.params.code)) {
+        res.cookie('lang', req.params.code, {
+            maxAge: 365 * 24 * 60 * 60 * 1000, sameSite: 'lax', httpOnly: true,
+        });
+    }
+    let back = '/';
+    try {
+        // Only the path of the referring page is used, so this cannot redirect to another site.
+        const referer = new URL(req.get('Referer'));
+        if (referer.host === req.get('host')) back = referer.pathname + referer.search;
+    } catch {
+        // No or invalid Referer: go to the front page.
+    }
+    res.redirect(back);
 });
 
-// 404 handler (simple)
 app.use((req, res) => {
-  res.status(404).render("pages/home");
+    res.status(404).render('pages/error', {
+        title: req.t('errors.notFoundTitle'),
+        heading: req.t('errors.notFoundTitle'),
+        message: req.t('errors.notFoundText'),
+    });
 });
 
+// Express recognizes error handlers by their four arguments.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+    console.error(err);
+    const t = req.t ?? ((key) => key);
+    if (req.path.startsWith('/api/')) {
+        return res.status(err.status || 500).json({ error: 'server_error' });
+    }
+    res.status(err.status || 500).render('pages/error', {
+        title: t('errors.serverTitle'),
+        heading: t('errors.serverTitle'),
+        message: t('errors.serverText'),
+    });
+});
 
 //-- Begin express app ----------------------------------------------------------------------------
-app.listen(PORT, () => {
-  console.log(`Server running at port ${PORT}`);
+app.listen(PORT, HOST, () => {
+    console.log(`Server running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
 });

@@ -1,0 +1,107 @@
+<%
+  const returnTo = `/menu?week=${start}`;
+  const invalid = (field) => errors[field] ? ' is-invalid' : '';
+  const end = days[days.length - 1].date;
+  const rangeFormat = { day: 'numeric', month: 'numeric' };
+%>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-0"><%= t('menu.title') %></h1>
+    <div class="text-body-secondary">
+      <%= t('menu.week', { week: weekNumber }) %> ·
+      <%= formatDate(start, rangeFormat) %>–<%= formatDate(end, { ...rangeFormat, year: 'numeric' }) %>
+    </div>
+  </div>
+  <nav class="btn-group" aria-label="<%= t('menu.title') %>">
+    <a class="btn btn-outline-secondary" href="/menu?week=<%= previous %>" title="<%= t('menu.previousWeek') %>" aria-label="<%= t('menu.previousWeek') %>"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+    <a class="btn btn-outline-secondary<%= start === thisWeek ? ' active' : '' %>" href="/menu"><%= t('menu.thisWeek') %></a>
+    <a class="btn btn-outline-secondary" href="/menu?week=<%= next %>" title="<%= t('menu.nextWeek') %>" aria-label="<%= t('menu.nextWeek') %>"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+  </nav>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+  <% for (const day of days) { const isToday = day.date === today; %>
+    <div class="col">
+      <section class="card h-100 menu-day<%= isToday ? ' border-primary' : '' %><%= day.date < today ? ' is-past' : '' %>">
+        <div class="card-header d-flex justify-content-between align-items-center<%= isToday ? ' text-bg-primary' : '' %>">
+          <h2 class="h6 mb-0 text-capitalize"><%= formatDate(day.date, { weekday: 'long' }) %></h2>
+          <span class="small"><%= isToday ? t('menu.today') : formatDate(day.date, rangeFormat) %></span>
+        </div>
+        <div class="card-body d-flex flex-column gap-2">
+          <% if (day.entries.length === 0) { %>
+            <p class="small text-body-secondary mb-0"><%= t('menu.empty') %></p>
+          <% } %>
+          <% for (const entry of day.entries) { %>
+            <%- include('../partials/_menuEntry', { entry, removable: true, returnTo }) %>
+          <% } %>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0">
+          <button type="button" class="btn btn-sm btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#addMenuEntry"
+            data-menu-date="<%= day.date %>" aria-label="<%= t('menu.addTo', { day: formatDate(day.date, { weekday: 'long' }) }) %>">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><%= t('common.add') %>
+          </button>
+        </div>
+      </section>
+    </div>
+  <% } %>
+</div>
+
+<div class="modal fade" id="addMenuEntry" tabindex="-1" aria-labelledby="addMenuEntryTitle" aria-hidden="true"<%- showForm ? ' data-show-on-load' : '' %>>
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="/menu" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="addMenuEntryTitle"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i><%= t('menu.title') %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('common.cancel') %>"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <input type="hidden" name="return_to" value="<%= returnTo %>" />
+        <div class="col-6">
+          <label class="form-label" for="entryDate"><%= t('menu.date') %></label>
+          <input class="form-control<%= invalid('date') %>" type="date" id="entryDate" name="date" value="<%= form.date %>" required />
+          <% if (errors.date) { %><div class="invalid-feedback"><%= t(errors.date) %></div><% } %>
+        </div>
+        <div class="col-6">
+          <label class="form-label" for="entryMeal"><%= t('menu.meal') %></label>
+          <select class="form-select<%= invalid('meal') %>" id="entryMeal" name="meal">
+            <% for (const meal of meals) { %>
+              <option value="<%= meal %>"<%= meal === form.meal ? ' selected' : '' %>><%= t('meals.' + meal) %></option>
+            <% } %>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="entryRecipe"><%= t('menu.recipe') %></label>
+          <select class="form-select<%= invalid('recipe_id') %>" id="entryRecipe" name="recipe_id">
+            <option value=""><%= t('menu.chooseRecipe') %></option>
+            <% for (const r of recipeOptions) { %>
+              <option value="<%= r.id %>"<%= String(r.id) === String(form.recipe_id) ? ' selected' : '' %>><%= r.name %></option>
+            <% } %>
+          </select>
+          <% if (errors.recipe_id) { %><div class="invalid-feedback"><%= t(errors.recipe_id) %></div><% } %>
+          <% if (recipeOptions.length === 0) { %><div class="form-text"><%= t('menu.noRecipesHint') %></div><% } %>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="entryTitle"><%= t('menu.customDish') %></label>
+          <input class="form-control" id="entryTitle" name="title" value="<%= form.title || '' %>" maxlength="200" placeholder="<%= t('menu.titlePlaceholder') %>" />
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="entryLeftovers"><%= t('menu.leftoverDays') %></label>
+          <select class="form-select<%= invalid('leftover_days') %>" id="entryLeftovers" name="leftover_days" aria-describedby="leftoverHelp">
+            <option value="0"><%= t('menu.noLeftovers') %></option>
+            <% for (let n = 1; n <= maxLeftoverDays; n++) { %>
+              <option value="<%= n %>"<%= String(n) === String(form.leftover_days) ? ' selected' : '' %>>+<%= t('common.days', { count: n }) %></option>
+            <% } %>
+          </select>
+          <div id="leftoverHelp" class="form-text"><%= t('menu.leftoverHelp') %></div>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="entryNote"><%= t('menu.note') %></label>
+          <input class="form-control" id="entryNote" name="note" value="<%= form.note || '' %>" maxlength="500" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><%= t('common.cancel') %></button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i><%= t('common.add') %></button>
+      </div>
+    </form>
+  </div>
+</div>

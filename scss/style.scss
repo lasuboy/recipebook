@@ -2,6 +2,7 @@
 @import "../node_modules/bootstrap/scss/_functions.scss";
 
 // 2. Override default variables BEFORE bootstrap imports
+//    ($body-bg only affects the light theme; the dark theme uses $body-bg-dark.)
 $primary: #4b9ce2;
 $body-bg: #f8f9fa;
 
@@ -11,4 +12,56 @@ $body-bg: #f8f9fa;
 // 4. Add your own styles
 body {
   font-family: system-ui, sans-serif;
+}
+
+// Keeps line breaks the user typed into descriptions.
+.preserve-lines {
+  white-space: pre-line;
+}
+
+// Lets long names wrap inside flex rows instead of overflowing.
+.min-w-0 {
+  min-width: 0;
+}
+
+.text-truncate-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recipe-card {
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--bs-primary);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+}
+
+.preparation-steps li::marker {
+  font-weight: $font-weight-bold;
+  color: var(--bs-primary);
+}
+
+.ingredient-list li:last-child {
+  border-bottom: 0 !important;
+}
+
+.menu-day.is-past {
+  opacity: 0.7;
+}
+
+.menu-entry.is-leftover {
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--bs-secondary-border-subtle);
+}
+
+.ingredient-row.has-error {
+  padding: 0.25rem;
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-danger-bg-subtle);
 }

@@ -1,0 +1,26 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0"><%= t('recipe.listTitle') %></h1>
+  <a class="btn btn-primary" href="/recipes/new"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i><%= t('nav.addRecipe') %></a>
+</div>
+
+<form class="mb-4" action="/recipes" method="get" role="search">
+  <div class="input-group">
+    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+    <input class="form-control" type="search" name="q" value="<%= q %>"
+      placeholder="<%= t('nav.searchPlaceholder') %>" aria-label="<%= t('nav.search') %>" />
+    <button class="btn btn-outline-secondary" type="submit"><%= t('nav.search') %></button>
+  </div>
+</form>
+
+<% if (results.length === 0) { %>
+  <div class="text-center border rounded p-5 text-body-secondary">
+    <%= q ? t('recipe.noResults', { q }) : t('recipe.noRecipes') %>
+  </div>
+<% } else { %>
+  <p class="small text-body-secondary"><%= t('recipe.results', { count: results.length }) %></p>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    <% for (const recipe of results) { %>
+      <div class="col"><%- include('../../partials/_recipeCard', { recipe }) %></div>
+    <% } %>
+  </div>
+<% } %>

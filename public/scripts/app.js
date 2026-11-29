@@ -1,0 +1,140 @@
+// Small progressive enhancements. Every page also works without JavaScript,
+// except for adding/reordering ingredient rows beyond the ones rendered by the server.
+(function () {
+  'use strict';
+
+  // -- Theme (light / dark / auto) ------------------------------------------------------------
+  // The initial theme is applied by an inline script in layout.ejs to avoid a flash.
+  var THEME_ICONS = { light: 'bi-sun', dark: 'bi-moon-stars', auto: 'bi-circle-half' };
+  var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function storedTheme() {
+    try {
+      var value = localStorage.getItem('theme');
+      return value === 'light' || value === 'dark' ? value : 'auto';
+    } catch (e) {
+      return 'auto';
+    }
+  }
+
+  function applyTheme(pref) {
+    var dark = pref === 'dark' || (pref === 'auto' && darkQuery.matches);
+    document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    document.querySelectorAll('[data-theme-value]').forEach(function (button) {
+      var active = button.getAttribute('data-theme-value') === pref;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    var icon = document.getElementById('themeIcon');
+    if (icon) icon.className = 'bi ' + THEME_ICONS[pref];
+  }
+
+  document.querySelectorAll('[data-theme-value]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var pref = button.getAttribute('data-theme-value');
+      try {
+        if (pref === 'auto') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', pref);
+      } catch (e) { /* storage unavailable: theme still changes for this page */ }
+      applyTheme(pref);
+    });
+  });
+  darkQuery.addEventListener('change', function () {
+    if (storedTheme() === 'auto') applyTheme('auto');
+  });
+  applyTheme(storedTheme());
+
+  // -- Confirmation before destructive actions -------------------------------------------------
+  document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      if (!window.confirm(form.getAttribute('data-confirm'))) event.preventDefault();
+    });
+  });
+
+  // -- Recipe form: ingredient rows ------------------------------------------------------------
+  var rowsContainer = document.getElementById('ingredientRows');
+  var template = document.getElementById('ingredientRowTemplate');
+  var recipeForm = document.getElementById('recipeForm');
+
+  function renumberRows() {
+    rowsContainer.querySelectorAll('[data-ingredient-row]').forEach(function (row, index) {
+      row.querySelectorAll('[name^="ingredients["]').forEach(function (input) {
+        input.name = input.name.replace(/^ingredients\[[^\]]*\]/, 'ingredients[' + index + ']');
+      });
+    });
+  }
+
+  function addRow(focus) {
+    var row = template.content.firstElementChild.cloneNode(true);
+    rowsContainer.appendChild(row);
+    renumberRows();
+    if (focus) row.querySelector('input').focus();
+    return row;
+  }
+
+  if (rowsContainer && template && recipeForm) {
+    document.getElementById('addIngredient').addEventListener('click', function () {
+      addRow(true);
+    });
+
+    rowsContainer.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-row-action]');
+      if (!button) return;
+      var row = button.closest('[data-ingredient-row]');
+      var action = button.getAttribute('data-row-action');
+      if (action === 'remove') {
+        row.remove();
+        if (!rowsContainer.querySelector('[data-ingredient-row]')) addRow(false);
+      } else if (action === 'up' && row.previousElementSibling) {
+        rowsContainer.insertBefore(row, row.previousElementSibling);
+      } else if (action === 'down' && row.nextElementSibling) {
+        rowsContainer.insertBefore(row.nextElementSibling, row);
+      }
+      renumberRows();
+      button.focus();
+    });
+
+    // Pressing Enter in the last ingredient row adds a new row instead of submitting the form.
+    rowsContainer.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' || event.target.tagName !== 'INPUT') return;
+      var row = event.target.closest('[data-ingredient-row]');
+      if (row && row === rowsContainer.lastElementChild) {
+        event.preventDefault();
+        addRow(true);
+      }
+    });
+
+    recipeForm.addEventListener('submit', renumberRows);
+  }
+
+  // -- Recipe page: scale ingredient amounts to a number of portions --------------------------
+  var scaleInput = document.getElementById('scalePortions');
+  if (scaleInput) {
+    var basePortions = Number(scaleInput.getAttribute('data-base-portions'));
+    var numberFormat = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 2, useGrouping: false });
+    scaleInput.addEventListener('input', function () {
+      var portions = Number(scaleInput.value);
+      if (!(portions > 0)) return;
+      var factor = portions / basePortions;
+      document.querySelectorAll('[data-quantity]').forEach(function (el) {
+        el.textContent = numberFormat.format(Number(el.getAttribute('data-quantity')) * factor);
+      });
+    });
+  }
+
+  // -- Weekly menu: "Add" buttons pre-fill the date in the shared dialog -----------------------
+  var menuModal = document.getElementById('addMenuEntry');
+  if (menuModal && window.bootstrap) {
+    menuModal.addEventListener('show.bs.modal', function (event) {
+      var date = event.relatedTarget && event.relatedTarget.getAttribute('data-menu-date');
+      if (date) document.getElementById('entryDate').value = date;
+    });
+    menuModal.addEventListener('shown.bs.modal', function () {
+      document.getElementById('entryRecipe').focus();
+    });
+    // Re-open the dialog when the server returned validation errors.
+    if (menuModal.hasAttribute('data-show-on-load')) {
+      window.bootstrap.Modal.getOrCreateInstance(menuModal).show();
+    }
+  }
+})();

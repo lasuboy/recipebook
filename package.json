@@ -1,14 +1,14 @@
 {
   "name": "recipebook",
   "version": "0.1.0",
-  "description": "A web gui for a recipebook database using postgresql.",
+  "description": "A recipe book and weekly menu planner with a web UI and a JSON API for Home Assistant.",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon server.js",
-    "test:sass": "sass scss/style.scss public/css/style.css",
-    "build:css": "sass --load-path=node_modules scss/style.scss public/css/style.css --style=compressed",
-    "watch:css": "sass --load-path=node_modules --watch scss/style.scss public/css/style.css"
+    "start": "node app.js",
+    "dev": "nodemon --ext js,ejs,json,env app.js",
+    "test": "node --test",
+    "build:css": "sass --load-path=node_modules scss/style.scss public/css/style.css --style=compressed --quiet-deps",
+    "watch:css": "sass --load-path=node_modules --watch scss/style.scss public/css/style.css --quiet-deps"
   },
   "repository": {
     "type": "git",
@@ -36,5 +36,8 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
+  },
+  "engines": {
+    "node": ">=20.12"
   }
 }

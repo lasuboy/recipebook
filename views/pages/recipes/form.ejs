@@ -1,0 +1,84 @@
+<%
+  const isEdit = Boolean(recipe.id);
+  const hasErrors = Object.keys(errors).length > 0;
+  const rows = recipe.ingredients.length ? recipe.ingredients : [{}, {}, {}];
+  const invalid = (field) => errors[field] ? ' is-invalid' : '';
+  const commonUnits = lang === 'fi'
+    ? ['g', 'kg', 'dl', 'l', 'ml', 'rkl', 'tl', 'mm', 'kpl', 'prk', 'pss', 'tlk', 'ripaus']
+    : ['g', 'kg', 'ml', 'l', 'cup', 'tbsp', 'tsp', 'pcs', 'can', 'pinch'];
+%>
+<h1 class="h3 mb-3"><%= isEdit ? t('recipe.editTitle') : t('recipe.newTitle') %></h1>
+
+<% if (hasErrors) { %>
+  <div class="alert alert-danger" role="alert"><%= t('errors.formErrors') %></div>
+<% } %>
+
+<form method="post" action="<%= isEdit ? `/recipes/${recipe.id}` : '/recipes' %>" id="recipeForm" novalidate>
+  <div class="row g-3">
+    <div class="col-12">
+      <label class="form-label" for="name"><%= t('recipe.name') %> *</label>
+      <input class="form-control form-control-lg<%= invalid('name') %>" id="name" name="name" value="<%= recipe.name || '' %>" maxlength="200" required autofocus />
+      <% if (errors.name) { %><div class="invalid-feedback"><%= t(errors.name) %></div><% } %>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label" for="description"><%= t('recipe.description') %></label>
+      <textarea class="form-control" id="description" name="description" rows="2"><%= recipe.description || '' %></textarea>
+    </div>
+
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="preptime"><%= t('recipe.preptime') %></label>
+      <input class="form-control<%= invalid('preptime_minutes') %>" type="number" min="1" id="preptime" name="preptime_minutes" value="<%= recipe.preptime_minutes ?? '' %>" />
+      <% if (errors.preptime_minutes) { %><div class="invalid-feedback"><%= t(errors.preptime_minutes) %></div><% } %>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="portions"><%= t('recipe.portions') %></label>
+      <input class="form-control<%= invalid('portions') %>" type="number" min="1" id="portions" name="portions" value="<%= recipe.portions ?? '' %>" />
+      <% if (errors.portions) { %><div class="invalid-feedback"><%= t(errors.portions) %></div><% } %>
+    </div>
+  </div>
+
+  <fieldset class="mt-4">
+    <legend class="h5"><%= t('recipe.ingredients') %> *</legend>
+    <% if (errors.ingredients) { %>
+      <div class="alert alert-danger py-2"><%= t(errors.ingredients) %></div>
+    <% } %>
+    <div id="ingredientRows">
+      <% rows.forEach((item, index) => { %>
+        <%- include('../../partials/_ingredientRow', { item, index }) %>
+      <% }) %>
+    </div>
+    <button type="button" class="btn btn-outline-primary btn-sm" id="addIngredient">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><%= t('recipe.addIngredient') %>
+    </button>
+    <div class="form-text"><%= t('recipe.quantityHelp') %></div>
+
+    <template id="ingredientRowTemplate">
+      <%- include('../../partials/_ingredientRow', { item: {}, index: 0 }) %>
+    </template>
+    <datalist id="ingredientOptions">
+      <% for (const name of ingredientNames) { %><option value="<%= name %>"></option><% } %>
+    </datalist>
+    <datalist id="unitOptions">
+      <% for (const unit of commonUnits) { %><option value="<%= unit %>"></option><% } %>
+    </datalist>
+  </fieldset>
+
+  <div class="mt-4">
+    <label class="form-label" for="preparation"><%= t('recipe.preparation') %> *</label>
+    <textarea class="form-control<%= invalid('preparation') %>" id="preparation" name="preparation" rows="8" aria-describedby="preparationHelp" required><%= recipe.preparation || '' %></textarea>
+    <div id="preparationHelp" class="form-text"><%= t('recipe.preparationHelp') %></div>
+    <% if (errors.preparation) { %><div class="invalid-feedback"><%= t(errors.preparation) %></div><% } %>
+  </div>
+
+  <div class="mt-3">
+    <label class="form-label" for="source"><%= t('recipe.source') %></label>
+    <input class="form-control" id="source" name="source" value="<%= recipe.source || '' %>" maxlength="1000" aria-describedby="sourceHelp" />
+    <div id="sourceHelp" class="form-text"><%= t('recipe.sourceHelp') %></div>
+  </div>
+
+  <div class="d-flex gap-2 mt-4">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1" aria-hidden="true"></i><%= t('common.save') %></button>
+    <a class="btn btn-outline-secondary" href="<%= isEdit ? `/recipes/${recipe.id}` : '/recipes' %>"><%= t('common.cancel') %></a>
+  </div>
+</form>

@@ -1,18 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= lang %>" data-bs-theme="light">
   <head>
     <meta charset="utf-8" />
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title><%= title ? title + ' · ' : '' %><%= t('app.title') %></title>
+    <script>
+      // Runs before the page is drawn so a dark-theme user never sees a white flash.
+      // The choice ("light", "dark" or "auto") is stored per browser in localStorage.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var pref = saved === 'light' || saved === 'dark' ? saved : 'auto';
+        var dark = pref === 'dark' ||
+          (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
     <link rel="stylesheet" href="/css/style.css" />
-    <script src="/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="/bicons-font/bootstrap-icons.min.css" />
   </head>
-  <body>
+  <body class="d-flex flex-column min-vh-100">
     <%- include("partials/_navbar") %>
 
-    <main class="container py-4">
+    <main class="container py-4 flex-grow-1">
+      <% if (flash) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="status">
+          <i class="bi bi-check-circle me-1" aria-hidden="true"></i><%= flash %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('common.cancel') %>"></button>
+        </div>
+      <% } %>
       <%- body %>
     </main>
 
     <%- include("partials/_footer") %>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/scripts/app.js"></script>
   </body>
 </html>
