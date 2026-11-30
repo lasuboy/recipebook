@@ -19,6 +19,10 @@
   </nav>
 </div>
 
+<% if (checkedCount) { %>
+  <%- include('../partials/_shoppingWarning', { text: t('shopping.menuWarning', { count: checkedCount }) }) %>
+<% } %>
+
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
   <% for (const day of days) { const isToday = day.date === today; %>
     <div class="col">
@@ -32,7 +36,7 @@
             <p class="small text-body-secondary mb-0"><%= t('menu.empty') %></p>
           <% } %>
           <% for (const entry of day.entries) { %>
-            <%- include('../partials/_menuEntry', { entry, removable: true, returnTo }) %>
+            <%- include('../partials/_menuEntry', { entry, removable: true, returnTo, resetsShopping: checkedCount > 0 && entry.recipe_id }) %>
           <% } %>
         </div>
         <div class="card-footer bg-transparent border-0 pt-0">
@@ -98,6 +102,9 @@
           <input class="form-control" id="entryNote" name="note" value="<%= form.note || '' %>" maxlength="500" />
         </div>
       </div>
+      <% if (checkedCount) { %>
+        <div class="px-3"><%- include('../partials/_shoppingWarning', { text: t('shopping.addWarning') }) %></div>
+      <% } %>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><%= t('common.cancel') %></button>
         <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i><%= t('common.add') %></button>

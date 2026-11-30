@@ -214,7 +214,25 @@
         "planLink": "Plan the week",
         "noIngredients": "The planned dishes have no ingredients listed.",
         "asNeeded": "as needed",
-        "notIncluded": "Not included (no recipe): {names}"
+        "notIncluded": "Not included (no recipe): {names}",
+        "bought": "Bought",
+        "markBought": "Bought",
+        "clear": "Uncheck all",
+        "clearConfirm": "Uncheck every item on this shopping list?",
+        "cleared": "All items unchecked.",
+        "reset": "The week's menu or recipes changed, so the shopping list checks were reset.",
+        "resetNote": "Changing this week's menu or the recipes on it resets the checks.",
+        "resetConfirm": "Items checked on the week's shopping list will be reset.",
+        "menuWarning": {
+            "one": "{count} item on this week's shopping list is checked as bought. Adding, removing or changing dishes with a recipe resets the checks.",
+            "other": "{count} items on this week's shopping list are checked as bought. Adding, removing or changing dishes with a recipe resets the checks."
+        },
+        "plannerWarning": {
+            "one": "{count} item on this week's shopping list is checked as bought. Adding these dishes resets the checks.",
+            "other": "{count} items on this week's shopping list are checked as bought. Adding these dishes resets the checks."
+        },
+        "addWarning": "If the week already has items checked on its shopping list, adding a dish resets them.",
+        "recipeWarning": "This recipe is on the menu of a week whose shopping list has items checked as bought. Changing the ingredients resets the checks."
     },
     "ingredients": {
         "title": "Ingredients",

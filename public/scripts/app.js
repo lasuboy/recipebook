@@ -51,6 +51,54 @@
     });
   });
 
+  // -- Shopping list: check items as bought without reloading the page --------------------------
+  // Without JavaScript each item's form posts and the page reloads; the server answers JSON
+  // to this request instead.
+  function showChecked(form, checked, checkedCount) {
+    var button = form.querySelector('button');
+    var text = form.querySelector('[data-shopping-text]');
+    form.querySelector('input[name="checked"]').value = checked ? '0' : '1';
+    button.setAttribute('aria-pressed', String(checked));
+    button.querySelector('.bi').className = 'bi ' + (checked ? 'bi-check-square-fill text-success' : 'bi-square');
+    text.classList.toggle('text-decoration-line-through', checked);
+    text.classList.toggle('opacity-50', checked);
+    document.querySelectorAll('[data-checked-count]').forEach(function (el) { el.textContent = checkedCount; });
+    var clear = document.querySelector('[data-shopping-clear]');
+    if (clear) clear.hidden = checkedCount === 0;
+  }
+
+  document.querySelectorAll('form[data-shopping-check]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var button = form.querySelector('button');
+      if (button.disabled) return;
+      button.disabled = true;
+      fetch(form.action, {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(form)),
+        headers: { Accept: 'application/json' },
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (result) {
+          button.disabled = false;
+          if (result.status === 'ok') return showChecked(form, result.checked, result.checkedCount);
+          // The week's list changed since the page was loaded, so its checks were reset.
+          var url = new URL(window.location.href);
+          url.searchParams.set('msg', 'shopping.reset');
+          // Only the hash differing would not reload the page.
+          if (url.toString() === window.location.href) window.location.reload();
+          else window.location.assign(url.toString());
+        })
+        .catch(function () {
+          button.disabled = false;
+          form.submit();
+        });
+    });
+  });
+
   // -- Slow forms (recipe import): show a spinner and prevent double submits -------------------
   document.querySelectorAll('form[data-loading]').forEach(function (form) {
     form.addEventListener('submit', function () {

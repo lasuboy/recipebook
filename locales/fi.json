@@ -214,7 +214,25 @@
         "planLink": "Suunnittele viikko",
         "noIngredients": "Suunnitelluissa ruoissa ei ole raaka-aineita.",
         "asNeeded": "tarpeen mukaan",
-        "notIncluded": "Ei mukana (ei reseptiä): {names}"
+        "notIncluded": "Ei mukana (ei reseptiä): {names}",
+        "bought": "Ostettu",
+        "markBought": "Ostettu",
+        "clear": "Poista merkinnät",
+        "clearConfirm": "Poistetaanko kaikki ostetuksi merkinnät tältä ostoslistalta?",
+        "cleared": "Ostetuksi merkinnät poistettiin.",
+        "reset": "Viikon menu tai reseptit muuttuivat, joten ostoslistan merkinnät nollattiin.",
+        "resetNote": "Tämän viikon menun tai sen reseptien muuttaminen nollaa merkinnät.",
+        "resetConfirm": "Viikon ostoslistan ostetuksi merkinnät nollataan.",
+        "menuWarning": {
+            "one": "Tämän viikon ostoslistalla on {count} ostetuksi merkitty tuote. Reseptillisten ruokien lisääminen, poistaminen tai muuttaminen nollaa merkinnät.",
+            "other": "Tämän viikon ostoslistalla on {count} ostetuksi merkittyä tuotetta. Reseptillisten ruokien lisääminen, poistaminen tai muuttaminen nollaa merkinnät."
+        },
+        "plannerWarning": {
+            "one": "Tämän viikon ostoslistalla on {count} ostetuksi merkitty tuote. Näiden ruokien lisääminen nollaa merkinnät.",
+            "other": "Tämän viikon ostoslistalla on {count} ostetuksi merkittyä tuotetta. Näiden ruokien lisääminen nollaa merkinnät."
+        },
+        "addWarning": "Jos viikon ostoslistalla on jo ostetuksi merkittyjä tuotteita, ruoan lisääminen nollaa merkinnät.",
+        "recipeWarning": "Resepti on sellaisen viikon menussa, jonka ostoslistalla on ostetuksi merkittyjä tuotteita. Raaka-aineiden muuttaminen nollaa merkinnät."
     },
     "ingredients": {
         "title": "Raaka-aineet",

@@ -30,7 +30,7 @@ test.beforeEach(() => {
 });
 
 test('schema is fully migrated', () => {
-    assert.equal(db.pragma('user_version', { simple: true }), 4);
+    assert.equal(db.pragma('user_version', { simple: true }), 5);
 });
 
 test('parseQuantity understands decimals with comma and fractions', () => {

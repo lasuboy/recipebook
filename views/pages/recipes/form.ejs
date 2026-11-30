@@ -8,6 +8,9 @@
     : ['g', 'kg', 'ml', 'l', 'cup', 'tbsp', 'tsp', 'pcs', 'can', 'pinch'];
 %>
 <h1 class="h3 mb-3"><%= isEdit ? t('recipe.editTitle') : t('recipe.newTitle') %></h1>
+<% if (resetsShopping) { %>
+  <%- include('../../partials/_shoppingWarning', { text: t('shopping.recipeWarning') }) %>
+<% } %>
 
 <% if (!isEdit) { %>
   <div class="card mb-4">

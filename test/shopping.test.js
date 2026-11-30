@@ -113,3 +113,57 @@ test('ingredients marked as not bought are left out', () => {
     assert.ok(item(shopping.forWeek(MONDAY), 'vettä'));
     assert.equal(ingredients.setSkipShopping(999999, true), false);
 });
+
+test('items can be checked as bought; changing the week resets the checks', () => {
+    const rice = addRecipe('Riisi', [{ name: 'Riisiä', quantity: '3', unit: 'dl' }]);
+    plan(MONDAY, soup);
+    let list = shopping.forWeek(MONDAY);
+    const kanaa = item(list, 'kanaa');
+    assert.equal(kanaa.checked, false);
+
+    assert.equal(shopping.setChecked(MONDAY, kanaa.key, true, list.fingerprint).status, 'ok');
+    list = shopping.forWeek(MONDAY);
+    assert.equal(item(list, 'kanaa').checked, true);
+    assert.equal(list.checkedCount, 1);
+    assert.equal(shopping.setChecked(MONDAY, 'no-such-item', true, list.fingerprint).status, 'notFound');
+
+    // A dish without a recipe adds no ingredients, so the checks stay.
+    plan(dates.addDays(MONDAY, 1), null, { title: 'Pizza' });
+    assert.equal(shopping.forWeek(MONDAY).checkedCount, 1);
+    assert.equal(shopping.checkedWeeks(MONDAY)[0].recipeIds.has(soup), true);
+
+    // Adding a dish with a recipe resets them, and an old page cannot check anything.
+    const before = shopping.forWeek(MONDAY).fingerprint;
+    plan(dates.addDays(MONDAY, 2), rice);
+    list = shopping.forWeek(MONDAY);
+    assert.equal(list.checkedCount, 0);
+    assert.notEqual(list.fingerprint, before);
+    assert.equal(shopping.setChecked(MONDAY, kanaa.key, true, before).status, 'changed');
+    assert.equal(shopping.forWeek(MONDAY).checkedCount, 0);
+    assert.deepEqual(shopping.checkedWeeks(MONDAY), []);
+
+    // Unchecking and clearing.
+    shopping.setChecked(MONDAY, kanaa.key, true, list.fingerprint);
+    assert.equal(shopping.setChecked(MONDAY, kanaa.key, false, list.fingerprint).checkedCount, 0);
+    shopping.setChecked(MONDAY, kanaa.key, true, list.fingerprint);
+    shopping.clearChecks(MONDAY);
+    assert.equal(shopping.forWeek(MONDAY).checkedCount, 0);
+});
+
+test('editing the ingredients of a recipe on the menu resets the checks', () => {
+    const salad = addRecipe('Salaatti', [{ name: 'Salaattia', quantity: '1', unit: 'ps' }]);
+    plan(MONDAY, salad);
+    let list = shopping.forWeek(MONDAY);
+    shopping.setChecked(MONDAY, item(list, 'salaattia').key, true, list.fingerprint);
+
+    // Changing only the instructions keeps the checks.
+    let { values } = recipes.validate({ name: 'Salaatti', preparation: 'Toss well.', ingredients: [{ name: 'Salaattia', quantity: '1', unit: 'ps' }] });
+    recipes.update(salad, values);
+    assert.equal(shopping.forWeek(MONDAY).checkedCount, 1);
+
+    ({ values } = recipes.validate({ name: 'Salaatti', preparation: 'Toss.', ingredients: [{ name: 'Salaattia', quantity: '2', unit: 'ps' }] }));
+    recipes.update(salad, values);
+    list = shopping.forWeek(MONDAY);
+    assert.equal(list.checkedCount, 0);
+    assert.equal(item(list, 'salaattia').checked, false);
+});

@@ -43,7 +43,8 @@ const HOST = process.env.HOST || '0.0.0.0';
 // Messages that may be shown via ?msg= after a redirect.
 const FLASH_MESSAGES = new Set([
     'recipe.created', 'recipe.updated', 'recipe.deleted', 'menu.added', 'menu.removed',
-    'ingredients.renamed', 'ingredients.merged', 'ingredients.shoppingSaved', 'ingredients.replaced', 'ingredients.deleted',
+    'ingredients.renamed', 'ingredients.merged', 'ingredients.shoppingSaved',
+    'shopping.reset', 'shopping.cleared', 'ingredients.replaced', 'ingredients.deleted',
 ]);
 
 //-- View engine + layouts ------------------------------------------------------------------------
@@ -91,6 +92,7 @@ app.use('/ingredients', require('./routes/ingredients'));
 app.use('/menu', require('./routes/menu'));
 app.use('/planner', require('./routes/planner'));
 app.use('/update', require('./routes/update'));
+app.use('/shopping', require('./routes/shopping'));
 
 app.get('/', (req, res) => {
     const [today] = menu.days(dates.today(), 1);
@@ -101,6 +103,7 @@ app.get('/', (req, res) => {
         shoppingWeek,
         shoppingList: shopping.forWeek(shopping.resolveWeek(shoppingWeek)),
         shoppingAmount: (item) => shopping.amountText(item, res.locals.formatNumber),
+        shoppingName: (item) => shopping.itemName(item, req.t('recipe.or')),
     });
 });
 
