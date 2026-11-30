@@ -1,6 +1,9 @@
 <%#
-  Locals: entry (from models/menu days()), removable (bool), returnTo (path to come back to after removing)
+  Locals: entry (from models/menu days()), removable (bool), returnTo (path to come back to after removing),
+  resetsShopping (optional: removing the entry resets checks on the week's shopping list)
 %>
+<% const removeConfirm = t('menu.removeConfirm', { name: entry.name })
+  + (typeof resetsShopping !== 'undefined' && resetsShopping ? ' ' + t('shopping.resetConfirm') : ''); %>
 <div class="menu-entry d-flex align-items-start gap-2<%= entry.is_leftover ? ' is-leftover' : '' %>">
   <div class="flex-grow-1 min-w-0">
     <div class="small text-body-secondary">
@@ -28,7 +31,7 @@
     <% } %>
   </div>
   <% if (removable && !entry.is_leftover) { %>
-    <form method="post" action="/menu/<%= entry.id %>/delete" data-confirm="<%= t('menu.removeConfirm', { name: entry.name }) %>">
+    <form method="post" action="/menu/<%= entry.id %>/delete" data-confirm="<%= removeConfirm %>">
       <input type="hidden" name="return_to" value="<%= returnTo %>" />
       <button type="submit" class="btn btn-sm btn-link link-secondary p-0" title="<%= t('common.remove') %>">
         <i class="bi bi-x-lg" aria-hidden="true"></i><span class="visually-hidden"><%= t('common.remove') %>: <%= entry.name %></span>

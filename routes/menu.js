@@ -1,6 +1,7 @@
 const express = require('express');
 const menu = require('../models/menu');
 const recipes = require('../models/recipes');
+const shopping = require('../models/shopping');
 const dates = require('../lib/dates');
 
 const router = express.Router();
@@ -26,6 +27,8 @@ function renderWeek(req, res, { start, form = null, errors = {}, status = 200 })
         thisWeek: dates.startOfWeek(dates.today()),
         today: dates.today(),
         days: menu.days(start, 7),
+        // Items checked on this week's shopping list; changing the menu resets them.
+        checkedCount: shopping.forWeek(start).checkedCount,
         recipeOptions: recipes.listNames(),
         meals: menu.MEALS,
         maxLeftoverDays: menu.MAX_LEFTOVER_DAYS,

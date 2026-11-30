@@ -8,6 +8,7 @@ const { db } = require('../db');
 const menu = require('../models/menu');
 const recipes = require('../models/recipes');
 const planner = require('../models/planner');
+const shopping = require('../models/shopping');
 const dates = require('../lib/dates');
 
 const router = express.Router();
@@ -91,6 +92,7 @@ router.get('/', (req, res) => {
         meals: menu.MEALS,
         maxLeftoverDays: menu.MAX_LEFTOVER_DAYS,
         weekNumber: dates.isoWeek(settings.start),
+        checkedCount: shopping.forWeek(settings.start).checkedCount,
         today: dates.today(),
     });
 });

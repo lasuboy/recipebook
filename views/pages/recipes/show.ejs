@@ -16,7 +16,7 @@
   </div>
   <div class="d-flex gap-2">
     <a class="btn btn-outline-primary" href="/recipes/<%= recipe.id %>/edit"><i class="bi bi-pencil me-1" aria-hidden="true"></i><%= t('common.edit') %></a>
-    <form method="post" action="/recipes/<%= recipe.id %>/delete" data-confirm="<%= t('recipe.deleteConfirm', { name: recipe.name }) %>">
+    <form method="post" action="/recipes/<%= recipe.id %>/delete" data-confirm="<%= t('recipe.deleteConfirm', { name: recipe.name }) + (resetsShopping ? ' ' + t('shopping.resetConfirm') : '') %>">
       <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash me-1" aria-hidden="true"></i><%= t('common.delete') %></button>
     </form>
   </div>
@@ -81,6 +81,9 @@
               <% } %>
             </select>
           </div>
+          <% if (anyCheckedWeek) { %>
+            <div class="col-12"><%- include('../../partials/_shoppingWarning', { text: t('shopping.addWarning') }) %></div>
+          <% } %>
           <div class="col-12">
             <button class="btn btn-primary w-100" type="submit"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i><%= t('common.add') %></button>
           </div>

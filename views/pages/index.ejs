@@ -35,7 +35,8 @@
       <div class="card-body">
         <p class="small text-body-secondary mb-2">
           <%= formatDate(list.start, dayMonth) %>–<%= formatDate(list.end, dayMonth) %>
-          <% if (list.items.length) { %>· <%= t('shopping.itemCount', { count: list.items.length }) %><% } %>
+          <% if (list.items.length) { %>· <%= t('shopping.itemCount', { count: list.items.length }) %>
+            · <%= t('shopping.bought') %> <span data-checked-count><%= list.checkedCount %></span>/<%= list.items.length %><% } %>
         </p>
 
         <% if (list.dishes.length === 0) { %>
@@ -45,17 +46,41 @@
           <% if (list.items.length === 0) { %>
             <p class="text-body-secondary mb-2"><%= t('shopping.noIngredients') %></p>
           <% } %>
-          <ul class="list-unstyled mb-0 shopping-list">
-            <% for (const item of list.items) { const amount = shoppingAmount(item); %>
+          <ul class="list-unstyled mb-0 shopping-list" data-shopping-list>
+            <% for (const item of list.items) { const amount = shoppingAmount(item); const label = shoppingName(item); %>
               <li class="py-1 border-bottom">
-                <div class="d-flex justify-content-between gap-2">
-                  <span class="text-break"><%= item.name %><% for (const alt of item.alternatives) { %> <span class="text-body-secondary"><%= t('recipe.or') %></span> <%= alt %><% } %></span>
-                  <span class="text-nowrap fw-semibold"><%= amount %><% if (item.unmeasured) { %><span class="fw-normal text-body-secondary"><%= amount ? ' + ' : '' %><%= t('shopping.asNeeded') %></span><% } %></span>
-                </div>
-                <div class="small text-body-secondary text-truncate"><%= item.recipes.join(', ') %></div>
+                <%# A form per item, so checking works without JavaScript too. %>
+                <form class="d-flex align-items-start gap-2" method="post" action="/shopping/check" data-shopping-check>
+                  <input type="hidden" name="week" value="<%= list.start %>" />
+                  <input type="hidden" name="key" value="<%= item.key %>" />
+                  <input type="hidden" name="fingerprint" value="<%= list.fingerprint %>" />
+                  <input type="hidden" name="checked" value="<%= item.checked ? '0' : '1' %>" />
+                  <button type="submit" class="btn btn-link p-0 lh-1 fs-5 link-secondary" aria-pressed="<%= item.checked %>"
+                    title="<%= t('shopping.markBought') %>" aria-label="<%= t('shopping.markBought') %>: <%= label %>">
+                    <i class="bi <%= item.checked ? 'bi-check-square-fill text-success' : 'bi-square' %>" aria-hidden="true"></i>
+                  </button>
+                  <div class="flex-grow-1 min-w-0<%= item.checked ? ' text-decoration-line-through opacity-50' : '' %>" data-shopping-text>
+                    <div class="d-flex justify-content-between gap-2">
+                      <span class="text-break"><%= item.name %><% for (const alt of item.alternatives) { %> <span class="text-body-secondary"><%= t('recipe.or') %></span> <%= alt %><% } %></span>
+                      <span class="text-nowrap fw-semibold"><%= amount %><% if (item.unmeasured) { %><span class="fw-normal text-body-secondary"><%= amount ? ' + ' : '' %><%= t('shopping.asNeeded') %></span><% } %></span>
+                    </div>
+                    <div class="small text-body-secondary text-truncate"><%= item.recipes.join(', ') %></div>
+                  </div>
+                </form>
               </li>
             <% } %>
           </ul>
+          <% if (list.items.length) { %>
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2">
+              <p class="small text-body-secondary mb-0 flex-grow-1" style="flex-basis: 12rem;">
+                <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i><%= t('shopping.resetNote') %>
+              </p>
+              <form method="post" action="/shopping/clear" data-confirm="<%= t('shopping.clearConfirm') %>"<%- list.checkedCount ? '' : ' hidden' %> data-shopping-clear>
+                <input type="hidden" name="week" value="<%= list.start %>" />
+                <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-square me-1" aria-hidden="true"></i><%= t('shopping.clear') %></button>
+              </form>
+            </div>
+          <% } %>
           <% if (list.noRecipe.length) { %>
             <p class="small text-body-secondary mt-2 mb-0">
               <i class="bi bi-info-circle me-1" aria-hidden="true"></i><%= t('shopping.notIncluded', { names: list.noRecipe.join(', ') }) %>

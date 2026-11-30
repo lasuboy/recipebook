@@ -91,6 +91,7 @@ router.get('/shopping-list', (req, res) => {
             label: amount ? `${fullName} ${amount}` : fullName,
             recipes: item.recipes,
             alternatives: item.alternatives,
+            checked: item.checked,
         };
     });
     const names = list.items.map((i) => shopping.itemName(i, req.t('recipe.or'))).join(', ');
@@ -99,6 +100,7 @@ router.get('/shopping-list', (req, res) => {
         end: list.end,
         week_number: dates.isoWeek(list.start),
         count: items.length,
+        checked_count: list.checkedCount,
         summary: names.length > HA_STATE_MAX ? names.slice(0, HA_STATE_MAX - 1) + '…' : names,
         items,
         dishes: list.dishes.map((d) => ({ ...d, meal_label: req.t(`meals.${d.meal}`) })),

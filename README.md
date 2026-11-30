@@ -32,7 +32,14 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
   week or next week, combined per ingredient (e.g. 2 dl + 500 ml cream = 7 dl).
   Ingredients marked on the ingredients page as not bought (such as water) are left out;
   for a row with alternatives the row's first ingredient decides. Home Assistant can read
-  it too.
+  the list too.
+- **Checking off the shopping list**: items can be checked as bought while shopping. This
+  is meant for households without Home Assistant, using the front page on a phone; with
+  Home Assistant, copy the list to its to-do list instead (see
+  [Shopping list in Home Assistant](#shopping-list-in-home-assistant)). The checks belong
+  to the week's list as it was: adding, removing or moving a dish with a recipe, or
+  changing the ingredients of a recipe on the menu, resets them. The menu, planner and
+  recipe pages warn about that beforehand.
 - **Languages**: English and Finnish. The first visit follows the browser's language, and
   the choice can be changed from the navbar.
 - **Light and dark theme**: choose light, dark or automatic (follows the operating system)
@@ -301,7 +308,7 @@ names. Without it, the request's `Accept-Language` header is used.
 
 | Endpoint | Returns |
 | --- | --- |
-| `GET /api/health` | `{ "status": "ok", "schema_version": 2 }` |
+| `GET /api/health` | `{ "status": "ok", "schema_version": 5 }` (the database schema version) |
 | `GET /api/menu/today` | Today's menu (see below). |
 | `GET /api/menu?start=YYYY-MM-DD&days=7` | Several days. `start` defaults to this week's Monday; `days` can be 1–31. |
 | `GET /api/shopping-list?week=this` | Shopping list for `this` week (default), `next` week or the week containing a `YYYY-MM-DD` date (see below). |
@@ -346,13 +353,26 @@ A REST sensor in Home Assistant's `configuration.yaml`:
 sensor:
   - platform: rest
     name: Menu today
-    resource: http://recipes.home:8080/api/menu/today?lang=fi
-    value_template: "{{ value_json.summary }}"
+    unique_id: recipebook_menu_today
+    resource: http://192.168.1.20:8080/api/menu/today?lang=fi
+    value_template: "{{ value_json.summary or 'Ei mitään suunniteltu' }}"
     json_attributes:
       - dinner
       - entries
     scan_interval: 900
 ```
+
+- Replace `192.168.1.20:8080` with the address and port of the machine running the app.
+  Open the same URL in a browser on another device first: if it does not load, Home
+  Assistant cannot reach it either. Check that `HOST` is not `127.0.0.1` and that the
+  firewall (on Windows, Windows Defender Firewall) allows the port. If Home Assistant runs
+  in Docker, `localhost` means the container, not the machine.
+- After adding the sensor, check the configuration and **restart** Home Assistant
+  (Settings → System → Restart); reloading YAML does not add a new `platform: rest`
+  sensor. If the sensor does not appear, look for "rest" in Settings → System → Logs.
+- `unique_id` lets you rename the sensor and change its icon in the Home Assistant UI.
+- `summary` is empty when nothing is planned for today; the `or '…'` part shows a
+  text instead of an empty state.
 
 ### Shopping list in Home Assistant
 
@@ -365,6 +385,7 @@ sensor:
   "end": "2026-12-06",
   "week_number": 49,
   "count": 2,
+  "checked_count": 0,
   "summary": "Kermaa, Lohta",
   "items": [
     {
@@ -374,7 +395,8 @@ sensor:
       "unmeasured": false,
       "label": "Kermaa 5 dl, 1 prk",
       "recipes": ["Lohikeitto"],
-      "alternatives": []
+      "alternatives": [],
+      "checked": false
     }
   ],
   "dishes": [{ "date": "2026-11-30", "meal": "dinner", "meal_label": "Päivällinen", "name": "Lohikeitto", "recipe_id": 2 }],
@@ -387,7 +409,11 @@ sensor:
 ingredients that can be bought instead, and `label` then includes them (`"Sitruunamehua
 tai limemehua 1 rkl"`). Rows with alternatives are combined only with rows that have the
 same alternatives, so they stay separate from recipes that need exactly that ingredient.
-Ingredients in `/api/recipes/:id` have the same `alternatives` field.
+Ingredients in `/api/recipes/:id` have the same `alternatives` field. `checked` is `true`
+for items checked as bought on the front page, and `checked_count` counts them. Checking
+items in the app is meant for households that shop without Home Assistant; with Home
+Assistant, the to-do list below is the better place to tick items off. The script copies
+every item regardless of `checked`.
 
 To copy next week's list into a Home Assistant to-do list (such as the built-in Shopping
 List), add a sensor and a script to `configuration.yaml`:
@@ -397,7 +423,7 @@ sensor:
   - platform: rest
     name: Recipe book shopping list
     unique_id: recipebook_shopping_list
-    resource: http://recipes.home:8080/api/shopping-list?week=next&lang=fi
+    resource: http://192.168.1.20:8080/api/shopping-list?week=next&lang=fi
     value_template: "{{ value_json.count }}"
     json_attributes:
       - start
@@ -451,7 +477,7 @@ app.js              Express setup, middleware and the front page
 db.js               Database connection and schema migrations
 build.js            Builds standalone executables into dist/
 models/             Database queries and logic (recipes, ingredients, menu, planner, shopping list)
-routes/             Web pages (recipes, ingredients, menu, planner, update) and the JSON API (api.js)
+routes/             Web pages (recipes, ingredients, menu, planner, shopping, update) and the JSON API (api.js)
 lib/i18n.js         Language selection, translations and number/date formatting
 lib/dates.js        Date helpers working in local time
 lib/paths.js        Where settings and the database live (next to the executable when built)
@@ -461,7 +487,7 @@ lib/release.js      Release file names per platform (shared by build.js and the 
 lib/import/         Recipe import: safe page download, schema.org extraction, ingredient parsing
 locales/            Translations, one JSON file per language
 views/              EJS templates (layout, pages, partials)
-public/scripts/     Browser script: theme switch, ingredient rows, portion scaling
+public/scripts/     Browser script: theme switch, ingredient rows, portion scaling, shopping list checks
 scss/               Stylesheet source (Bootstrap with custom variables)
 settings/           settings.env with default settings
 test/               Tests (node:test)

@@ -1,6 +1,7 @@
 const express = require('express');
 const recipes = require('../models/recipes');
 const menu = require('../models/menu');
+const shopping = require('../models/shopping');
 const dates = require('../lib/dates');
 const { fetchPage, ImportError } = require('../lib/import/fetchPage');
 const { extractRecipe } = require('../lib/import/schemaRecipe');
@@ -19,8 +20,14 @@ router.param('id', (req, res, next, id) => {
     next();
 });
 
+/** Whether the recipe is on the menu of a week whose shopping list has checked items. */
+function inCheckedWeek(recipeId, weeks = shopping.checkedWeeks()) {
+    return Boolean(recipeId) && weeks.some((week) => week.recipeIds.has(recipeId));
+}
+
 function renderForm(res, { recipe, errors = {}, status = 200, imported = null, importError = null, importUrl = '' }) {
     res.status(status).render('pages/recipes/form', {
+        resetsShopping: inCheckedWeek(recipe.id),
         title: res.locals.t(recipe.id ? 'recipe.editTitle' : 'recipe.newTitle'),
         recipe,
         errors,
@@ -80,9 +87,13 @@ router.post('/', (req, res) => {
 router.get('/:id', (req, res, next) => {
     const recipe = recipes.get(req.recipeId);
     if (!recipe) return next();
+    const checkedWeeks = shopping.checkedWeeks();
     res.render('pages/recipes/show', {
         title: recipe.name,
         recipe,
+        // Adding the recipe to a week, or deleting it, can reset shopping list checks.
+        anyCheckedWeek: checkedWeeks.length > 0,
+        resetsShopping: inCheckedWeek(recipe.id, checkedWeeks),
         planned: menu.upcomingForRecipe(recipe.id),
         meals: menu.MEALS,
         maxLeftoverDays: menu.MAX_LEFTOVER_DAYS,

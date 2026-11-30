@@ -107,6 +107,20 @@ const MIGRATIONS = [
     ALTER TABLE ingredients ADD COLUMN skip_shopping INTEGER NOT NULL DEFAULT 0
         CHECK (skip_shopping IN (0, 1));
     `,
+
+    // 5: shopping list items checked as bought
+    `
+    -- item_key identifies a shopping list item (see models/shopping.js). fingerprint is
+    -- the week's list when the item was checked: when the week's dishes or their recipes
+    -- change, the fingerprint no longer matches and the checks are discarded.
+    CREATE TABLE shopping_checks (
+        week_start TEXT NOT NULL CHECK (week_start GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+        item_key TEXT NOT NULL,
+        fingerprint TEXT NOT NULL,
+        checked_at TEXT NOT NULL DEFAULT (datetime('now')),
+        PRIMARY KEY (week_start, item_key)
+    ) STRICT;
+    `,
 ];
 
 function init() {
