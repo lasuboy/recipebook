@@ -53,7 +53,7 @@ Node.js web app with a Bootstrap UI and stores everything in a single SQLite fil
 There is no login. The app is meant to run inside a trusted home network, and anyone who
 can reach it can add, edit and delete recipes, and install a new version of the
 standalone executable (set `DISABLE_UPDATES=1` to prevent that). Do not expose it to the
-internet.
+internet. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Requirements
 
