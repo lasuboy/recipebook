@@ -34,6 +34,11 @@ configuration and deployment.
   statements at load time.
 - **Text in the UI** goes through `t('key')`. Add every new key to both `locales/en.json`
   and `locales/fi.json`.
+- **Dates, numbers and sorting** on the server use `formatDate`/`formatNumber` and
+  `compareText` from `lib/i18n.js`, never `Intl.DateTimeFormat`, `Intl.NumberFormat`,
+  `toLocaleDateString` or `localeCompare` with a locale: the Linux executable's Node.js
+  has English locale data only (small-icu), so those silently fall back to US English.
+  The browser script may use `Intl`.
 - **Case-insensitive matching** uses the `fold()` SQL function, not `LOWER()`, `LIKE` alone
   or `COLLATE NOCASE`, which only handle ASCII and miss ä/ö/å.
 - **Dates** are local `YYYY-MM-DD` strings handled with `lib/dates.js`. Do not use

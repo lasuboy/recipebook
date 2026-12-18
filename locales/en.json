@@ -331,5 +331,38 @@
             "notWritable": "The app cannot write to {folder}. Give the app's user write access to the folder, or update by hand.",
             "diskFull": "There is not enough disk space for the update."
         }
+    },
+    "format": {
+        "decimal": ".",
+        "weekdays": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+        ],
+        "weekdaysShort": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+        ],
+        "weekdaysWithDate": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+        ],
+        "dayMonth": "{month}/{day}",
+        "dayMonthYear": "{month}/{day}/{year}",
+        "weekdayDate": "{weekday}, {date}"
     }
 }

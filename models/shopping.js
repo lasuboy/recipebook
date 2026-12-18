@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const { db } = require('../db');
 const dates = require('../lib/dates');
+const { compareText } = require('../lib/i18n');
 
 // Units that can be added together. Amounts are summed in the base unit and shown in the
 // largest unit that was used, so 2 dl + 500 ml shows as 7 dl and 1 l + 2 dl as 1,2 l.
@@ -110,7 +111,7 @@ function forWeek(start) {
             })),
             recipes: [...recipes],
         }))
-        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base' })
+        .sort((a, b) => compareText(a.name, b.name)
             || a.alternatives.length - b.alternatives.length);
 
     const fingerprint = listFingerprint(entries, list);
