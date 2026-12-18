@@ -12,8 +12,8 @@
 #
 # Layout (same as in the README): the executable and settings/settings.env in
 # /opt/recipebook, the database in /var/lib/recipebook, a "recipebook" system user and
-# the recipebook.service systemd unit. Running the script again upgrades the executable
-# and keeps the settings, the database and the unit file.
+# the recipebook.service systemd unit. Running the script again upgrades the executable,
+# keeps the settings and the database, and rewrites the unit (changes go in a drop-in).
 #
 # The release file names (recipebook-v<version>-linux-<arch>) come from lib/release.js.
 
@@ -128,7 +128,9 @@ uninstall() {
 }
 
 write_unit() {
-    cat >"$UNIT_FILE" <<EOF
+    cat >"$1" <<EOF
+# Written by install.sh, which replaces this file when it runs again.
+# Put your own changes in a drop-in instead: sudo systemctl edit recipebook
 [Unit]
 Description=Recipe book
 After=network-online.target
@@ -142,6 +144,11 @@ WorkingDirectory=$INSTALL_DIR
 ExecStart=$INSTALL_DIR/$APP
 Environment=NODE_ENV=production
 Environment=DB_PATH=$DATA_DIR/app.db
+# The executable unpacks its SQLite library on start, by default to ~/.cache, which
+# ProtectHome hides (and the user's home may not exist). /var/cache/recipebook is
+# created by CacheDirectory and owned by the service user.
+CacheDirectory=$APP
+Environment=PKG_NATIVE_CACHE_PATH=/var/cache/$APP
 # The in-app update exits with status 75; systemd then starts the new version.
 Restart=on-failure
 RestartSec=2
@@ -192,20 +199,28 @@ install_app() {
         warn "Kept the existing $settings; edit PORT there to change the port."
     fi
 
-    if systemctl is-active --quiet recipebook.service; then
-        info "Stopping the running version${current_version:+ ($current_version)}"
-        systemctl stop recipebook.service
+    # Also stops a service that keeps failing and restarting, which is not "active".
+    if [ -f "$UNIT_FILE" ]; then
+        info "Stopping the service${current_version:+ (version $current_version)}"
+        systemctl stop recipebook.service 2>/dev/null || true
     fi
     install -o "$SERVICE_USER" -g "$SERVICE_USER" -m 755 "$new" "$INSTALL_DIR/$APP"
 
-    if [ -f "$UNIT_FILE" ]; then
-        info "Kept the existing $UNIT_FILE"
-    else
+    # The unit is always rewritten, so fixes to it reach existing installations. A file
+    # that differs (e.g. edited by hand) is kept as a backup; changes belong in a drop-in.
+    local unit="$WORK_DIR/recipebook.service"
+    write_unit "$unit"
+    if [ -f "$UNIT_FILE" ] && ! cmp -s "$unit" "$UNIT_FILE"; then
+        cp "$UNIT_FILE" "$UNIT_FILE.bak"
+        info "Updated $UNIT_FILE (the previous one is in $UNIT_FILE.bak;"
+        info "put your own settings in a drop-in: sudo systemctl edit recipebook)"
+    elif [ ! -f "$UNIT_FILE" ]; then
         info "Creating $UNIT_FILE"
-        write_unit
     fi
+    install -m 644 "$unit" "$UNIT_FILE"
     systemctl daemon-reload
-    systemctl enable --now recipebook.service >/dev/null 2>&1 \
+    systemctl enable recipebook.service >/dev/null 2>&1
+    systemctl restart recipebook.service \
         || die "The service did not start. See: journalctl -u recipebook"
 
     local port

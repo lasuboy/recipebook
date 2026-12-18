@@ -190,8 +190,11 @@ curl -fsSL https://raw.githubusercontent.com/lasuboy/recipebook/main/install.sh 
 | `--uninstall` | Stop and remove the service and the executable. The database and settings are kept. |
 | `--purge` | With `--uninstall`, also delete the database, the settings and the system user. |
 
-Running the script again upgrades to the latest release and keeps the settings, the
-database and the service file. Updating from the app's update page works too (see
+Running the script again upgrades to the latest release and keeps the settings and the
+database. It rewrites `/etc/systemd/system/recipebook.service`, keeping a changed one as
+`recipebook.service.bak`; put your own service settings (for example
+`Environment=TZ=Europe/Helsinki`) in a drop-in with `sudo systemctl edit recipebook`,
+which is kept. Updating from the app's update page works too (see
 [Updating the executable](#updating-the-executable)).
 
 To read the script before running it, download it first:
