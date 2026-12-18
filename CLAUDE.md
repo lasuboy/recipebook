@@ -56,7 +56,8 @@ configuration and deployment.
   running it with `--version`, which `app.js` handles before loading settings or the
   database; keep that first and keep the output `<name> <version>`. Release file names
   come from `lib/release.js` (used by `build.js` too); do not change them, or older
-  versions cannot find their update. Update POSTs are rejected when they come from another
+  versions cannot find their update; `install.sh` relies on them and on the
+  `<name> <version>` output too. Update POSTs are rejected when they come from another
   site (`sameOrigin()`); keep that check for anything that installs or runs files.
 - **No login**: the app runs in a home network. Pages must keep working without
   JavaScript where practical; `public/scripts/app.js` only enhances them.

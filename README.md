@@ -158,6 +158,55 @@ used to reach devices in your home network. If you run your own recipe site at h
 
 ## Running on Linux
 
+### Quick install
+
+On Ubuntu, Debian or Raspberry Pi OS (x64 or arm64, with systemd), one command installs
+the latest release as a service:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/lasuboy/recipebook/main/install.sh | sudo bash
+```
+
+The script ([install.sh](install.sh)):
+
+- downloads the release file for the machine's processor from GitHub and checks its
+  SHA-256 checksum
+- creates a `recipebook` system user, puts the executable and `settings/settings.env` in
+  `/opt/recipebook` and the database in `/var/lib/recipebook`
+- creates and starts the `recipebook` systemd service, then prints the address to open
+
+It needs `curl` and `python3` (both are included in Ubuntu). Options go after
+`bash -s --`, for example:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/lasuboy/recipebook/main/install.sh | sudo bash -s -- --port 8081
+```
+
+| Option | Description |
+| --- | --- |
+| `--port 8081` | Port for a new installation (default `8080`). Later, change `PORT` in `/opt/recipebook/settings/settings.env` and restart the service. |
+| `--version 1.1.0` | Install that release instead of the latest. Older versions than the installed one are refused. |
+| `--file PATH` | Install an executable downloaded earlier, on a machine without internet access. |
+| `--uninstall` | Stop and remove the service and the executable. The database and settings are kept. |
+| `--purge` | With `--uninstall`, also delete the database, the settings and the system user. |
+
+Running the script again upgrades to the latest release and keeps the settings, the
+database and the service file. Updating from the app's update page works too (see
+[Updating the executable](#updating-the-executable)).
+
+To read the script before running it, download it first:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/lasuboy/recipebook/main/install.sh
+less install.sh
+sudo bash install.sh
+```
+
+If another device cannot open the app, check the firewall: with ufw,
+`sudo ufw allow 8080/tcp`. The log is in `journalctl -u recipebook -f`.
+
+### Installing from source
+
 The steps below install the app to `/opt/recipebook`, keep the database in
 `/var/lib/recipebook` and run it as a systemd service. Adjust paths and the user to taste.
 
@@ -201,7 +250,7 @@ sudo systemctl enable --now recipebook
 journalctl -u recipebook -f   # view the log
 ```
 
-### Updating
+### Updating a source installation
 
 ```sh
 cd /opt/recipebook
@@ -238,8 +287,10 @@ base binary, so it needs an internet connection.
 
 The executable reads `settings/settings.env` and, unless `DB_PATH` is set, keeps `app.db`
 in the folder the executable is in, so that folder must be writable (updating from the app
-writes there too). On Linux, copy the file to the server under a name without the version,
-so the service keeps working after updates, and point the systemd service at it:
+writes there too). On Linux, [install.sh](#quick-install) does the following for you, and
+`--file` installs an executable you built yourself. To do it by hand, copy the file to the
+server under a name without the version, so the service keeps working after updates, and
+point the systemd service at it:
 
 ```sh
 sudo install -o recipebook -m 755 recipebook-v1.0.0 /opt/recipebook/recipebook
@@ -476,6 +527,7 @@ warnings from Bootstrap's own files; they are harmless.
 app.js              Express setup, middleware and the front page
 db.js               Database connection and schema migrations
 build.js            Builds standalone executables into dist/
+install.sh          Linux installer for the released executable (systemd service)
 models/             Database queries and logic (recipes, ingredients, menu, planner, shopping list)
 routes/             Web pages (recipes, ingredients, menu, planner, shopping, update) and the JSON API (api.js)
 lib/i18n.js         Language selection, translations and number/date formatting
