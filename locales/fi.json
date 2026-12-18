@@ -331,5 +331,38 @@
             "notWritable": "Sovellus ei voi kirjoittaa kansioon {folder}. Anna sovelluksen käyttäjälle kirjoitusoikeus kansioon tai päivitä käsin.",
             "diskFull": "Levytilaa ei ole tarpeeksi päivitykseen."
         }
+    },
+    "format": {
+        "decimal": ",",
+        "weekdays": [
+            "maanantai",
+            "tiistai",
+            "keskiviikko",
+            "torstai",
+            "perjantai",
+            "lauantai",
+            "sunnuntai"
+        ],
+        "weekdaysShort": [
+            "ma",
+            "ti",
+            "ke",
+            "to",
+            "pe",
+            "la",
+            "su"
+        ],
+        "weekdaysWithDate": [
+            "maanantaina",
+            "tiistaina",
+            "keskiviikkona",
+            "torstaina",
+            "perjantaina",
+            "lauantaina",
+            "sunnuntaina"
+        ],
+        "dayMonth": "{day}.{month}.",
+        "dayMonthYear": "{day}.{month}.{year}",
+        "weekdayDate": "{weekday} {date}"
     }
 }

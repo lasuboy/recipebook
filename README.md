@@ -565,6 +565,12 @@ The language appears in the navbar automatically. Plural texts are objects such 
 `{ "one": "{count} day", "other": "{count} days" }`; the right form is chosen with the
 language's plural rules.
 
+Dates and numbers are formatted from the `format` section: the decimal separator, the
+weekday names (Monday first; `weekdaysWithDate` is the form used before a date, such as
+Finnish "maanantaina") and patterns such as `"{day}.{month}."`. A language without a
+`format` section uses the English formats. They are not taken from the operating system
+or Node.js, because the Linux executable only contains English locale data.
+
 ## License
 
 GPL-3.0. See [LICENSE](LICENSE).
